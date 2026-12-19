@@ -14,14 +14,14 @@ A local web app for browsing, curating and exporting image stills from a film sh
 ### Gallery & selections
 
 - **Browse** any local folder containing JPG, PNG or TIF images
-- **Include subfolders** — option in the folder browser to load images from all nested folders at once
+- **Include subfolders** — option in the folder browser to load images from all nested folders at once; kept in the URL, so reloading the page reopens the same view
 - **Merge Mode** — aggregates the selected images from all nested `.stills-selections.json` files into a single gallery view; folder picker lets you exclude individual subfolders on the fly; the resulting refined selection is saved back to the root folder's JSON
 - **Sort** — three sort modes for the gallery: **A-Z** (filename), **Scene** (reads `metadata.Scene` from clip metadata), **Date** (file modification time); click the active button to restore original order
 - **Recent folders** — the last 8 opened folders are listed for quick access in the folder browser
 - **Gallery** view with 16:9 thumbnails, up to 6 columns
 - **Select all / Deselect all** — button next to the image count; adds or clears all images in the active selection in one click
 - **Inverse selection** — button next to "Select all"; selects all images that are not in the current selection and deselects those that are
-- **Grid marking** — click a thumbnail to mark it (amber), Shift+click for a range, Shift+arrows to extend; drag marked stills into the Selection panel or press Enter. `Cmd`+`click` adds/removes a still from the selection directly
+- **Grid marking** — `Cmd`+`click` a thumbnail to mark it (amber) without selecting it, Shift+click for a range, Shift+arrows to extend; drag marked stills into the Selection panel or press Enter
 - **Fullscreen lightbox** — double-click to view full size; vertical carousel with scroll/swipe navigation
 - **A/B comparison** — "A/B" button in the lightbox locks the current image as A and shows the next image as B side by side; navigate with arrows or carousel to change B
 - **Selections** — click a thumbnail to add/remove it; spacebar works in fullscreen
@@ -91,6 +91,10 @@ Accessible via the top navigation.
 | ALE | Text | Avid Log Exchange — all clip metadata, tab-delimited |
 | CSV | Text | All clip metadata as comma-separated values |
 
+**Marker colors** — stills and clips can be filtered by the color of their Resolve marker, in the gallery and in the Clips Report (several colors can be combined). This needs metadata written by a version of the companion script that records `marker_color`; to add it to an older export, run the script again on the same folder with "skip grab".
+
+The Clips Report view can be sorted (timeline order, timecode, camera, scene/shot/take, scene/shot, clip name), with an optional second level (e.g. scene/shot then camera), and filtered (good takes, camera, scene, shoot day, marker color, search). **American slating** groups the scenes by number in the scene filter and sort (62, 62A, V62 → 62). The three PDF reports contain the clips shown in the view; a filtered PDF says so under its title and is saved with a `_filtered` suffix. ALE and CSV always contain every clip. Each PDF has its own **✎ Custom** button in the export panel: its name replaces the timeline name in the title and file name, and is remembered; a `/` creates a subfolder in the export path (tokens, inserted in one click: `[Report Type]` = report type, `[Timeline]`, `[Shoot Day]`, `[Project]`, `[Production]`).
+
 ### Contact Sheet
 
 ![Contact Sheet](readme/examples/contactSheet.png)  
@@ -119,7 +123,7 @@ When *Append to PDF export* is checked, the contact sheet is appended to the PDF
 
 ### Settings (`Cmd`+`;`)
 
-Six-tab panel (remembers the last open tab):
+Eight-tab panel (remembers the last open tab):
 
 - **Production** — project name, production company, Director, DOP, DIT, ACs, Data Manager, logo (PNG); stored in `localStorage`; injected into all PDF report headers and the contact sheet production info block
 - **Contact Sheet** — all layout and content options described above; live preview with page navigation
@@ -127,6 +131,8 @@ Six-tab panel (remembers the last open tab):
 - **Watermark** — tiled text overlay with font, size, opacity and angle; live preview; applied to PDF Stills, Individual Stills and optionally to the contact sheet
 - **Paths** — configure the destination folder for each export type independently, or gang all exports to a single folder; optional "create sub-folder with title name"; folder browser included
 - **Live Mode** — crop stills to a sensor area for exports and fullscreen preview (see below)
+- **Email** — connect your Gmail account (OAuth, send-only permission) and set the default subject / message
+- **Recipients** — list of people (name + address) saved in its own JSON file, importable / exportable; per person: watermark with their name or not, closed-set stills included or not
 
 ### Live Mode
 
@@ -165,6 +171,23 @@ Settings take effect when **Done** is clicked or on page load.
 - Python 3.9+
 - Flask 3.0+
 - Pillow 10.0+ (TIF support — installed automatically via `pip install -r requirements.txt`)
+- Google API client libraries (only for *Send by Email*; also in `requirements.txt`)
+
+---
+
+## Send by Email (Gmail)
+
+Sends one personalised PDF per recipient from **your own Gmail account** (Export → *Send by Email*).
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → create a project (free) → enable the **Gmail API**.
+2. Google Auth Platform → **Branding**: app name, support email and developer email, Save.
+3. **Audience**: *External*, add yourself as test user, then **Publish app** (in *Testing* the token expires after 7 days). **Data Access**: add the scope `gmail.send`.
+4. **Clients** → Create client → **Desktop app** → download the JSON.
+5. In Stills Manager: Settings → **Email** → *Import client_secret.json* → *Connect Gmail* (accept the "unverified app" warning of your own app).
+6. Settings → **Recipients**: add name + address, tick *WM* (name as watermark) and *Closed set* per person.
+7. Export → *Send by Email*: pick recipients and PDF type, then *Send test to me* before the real send.
+
+Secrets and the recipients list are stored in `~/.stills-manager/mail/` (never in the project folder). Gmail limits: about 500 recipients per day, 25 MB per message. Every send is logged in `mail-log.jsonl` (without message content).
 
 ---
 
@@ -209,7 +232,9 @@ The app opens automatically at `http://127.0.0.1:5001`. Stop the server with **C
 | `Cmd`+`;` | Open settings |
 | `Cmd`+`E` | Open export panel (Clips Report) |
 | `Cmd`+`Shift`+`N` | New selection (duplicates active selection) |
-| `Cmd`+`click` | Open image fullscreen (gallery) |
+| `click` | Add / remove image from selection (gallery) |
+| `Cmd`+`click` | Mark / unmark image in amber (gallery) |
+| Double-click | Open image fullscreen (gallery) |
 | `Enter` | Trigger exports (export panel open) |
 | `Enter` | Apply Live Mode settings (Live Mode tab open) |
 

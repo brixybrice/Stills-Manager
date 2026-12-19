@@ -53,6 +53,7 @@ fileDates       // { relPath: mtime } chargé depuis /api/file-dates pour le tri
 | Données production | `localStorage` clé `stills-production` |
 | Options export modal | `localStorage` clé `stills-export-opts` |
 | Thème | `localStorage` clé `stills-theme` |
+| Titre / tri des rapports | `localStorage` clés `stills-report-names`, `stills-report-sort` |
 | Préférences thumbs clips | `localStorage` clé `stills-thumb-prefs` |
 
 ---
@@ -74,13 +75,12 @@ fileDates       // { relPath: mtime } chargé depuis /api/file-dates pour le tri
 
 ### Sort & Cumul
 - `setSortMode(mode)` — trie `allImages` à partir de `allImagesBase` ; clic sur le bouton actif désélectionne
-- `getImageScene(filepath)` — matching filename → marker → `metadata.Scene` via `getMarkerLookup()`
+- `getImageScene(filepath)` — `findMarkerForImage()` → `metadata.Scene` (voir « Lien still ↔ clip »)
 - `enterCumulMode()` / `exitCumulMode()` / `toggleCumulMode()` — mode over-selection
 - `updateCumulUI(folderCount, imageCount)` / `updateSortUI()` — mise à jour de l'UI des boutons
-- `parseStillNameUtil(filename)` — extrait clipName + sourceTc du nom de fichier (pattern ARRI/Sony)
 
 ### Grille : multi-sélection, zoom, drag & drop
-- `gridMulti` (Set) / `gridAnchor` / `gridCursor` — marquage **distinct** de la sélection active : surlignage ambre (`.thumb-wrap.multi`), jamais persisté. Clic = marquer/démarquer ; Shift+clic = étendre depuis `gridAnchor` ; **Cmd/Ctrl+clic = ajouter/retirer de la sélection active** (`toggleInSel`) ; **double-clic = lightbox**
+- `gridMulti` (Set) / `gridAnchor` / `gridCursor` — marquage **distinct** de la sélection active : surlignage ambre (`.thumb-wrap.multi`), jamais persisté. **Clic = ajouter/retirer de la sélection active** (`gridClickToggle`, le 2e clic d'un double-clic restaure sélection, ordre et historique) ; **Cmd/Ctrl+clic = marquer/démarquer** ; Shift+clic = étendre les marques depuis `gridAnchor` ; **double-clic = lightbox**. `toggleInSel` met la grille à jour sur place (`refreshGridSel()`), sans recharger les vignettes
 - `gridNavKey(e)` — Maj+←/→ (±1) et Maj+↑/↓ (±nb de colonnes réel via `gridColCount()`, lu dans `getComputedStyle`) étendent `gridMulti` ; `refreshGridMulti()` ne touche que les classes (pas de re-render des vignettes). Entrée = `addGridMultiToSel()`, Échap = vider. Handler dans le keydown global, seulement si aucune modale/lightbox n'est ouverte et `mainView === 'gallery'`
 - Zoom : boutons −/+ → `setGridCols(n)` écrase `--cols` en inline (prime sur les media queries), persisté `stills-grid-cols`
 - Drag & drop : chaque `.thumb-wrap` est `draggable`, payload `GRID_DND_TYPE` (liste de noms : tout `gridMulti` si la vignette en fait partie, sinon la vignette seule) ; `#selList` gère `dragover`/`drop` (index d'insertion calculé au milieu des `.sel-item`, repère `.drop-before`/`.drop-end`)
@@ -95,7 +95,7 @@ fileDates       // { relPath: mtime } chargé depuis /api/file-dates pour le tri
 - `syncLightboxToSel()` — resync lbImages/lbIdx après mutation externe
 
 ### Export
-- `exportPDF()` — PDF stills, 16:9 paysage
+- `exportPDF()` — PDF stills, 16:9 paysage. Checkbox `pdfNoWm` ("No watermark", pied du pane PDF, persistée via `CS_SETTING_IDS`) : le bouton Export saute le dialogue batch watermark et exporte une seule fois avec `wmSuppress = true` (y compris le Contact Sheet ajouté). Le filigrane d'app (`drawAppFiligrane`) reste. N'affecte pas l'envoi email (qui appelle `exportPDF()` directement)
 - `exportCS(fmt)` — Contact Sheet ('jpg'|'png'|'pdf')
 - `exportEDL()` — DaVinci Resolve Markers EDL, sélection active uniquement
 - `exportALE()` / `exportCSV()` — métadonnées clips
@@ -103,12 +103,31 @@ fileDates       // { relPath: mtime } chargé depuis /api/file-dates pour le tri
 - `exportPalette(fmt)` — Color Palette ('jpg'|'png'|'pdf') : bande de couleurs dominantes (3 par image, `extractDominantColors()`, fallback `avgColor()`) de la sélection active, ratio fixe 2.39:1. Rendu partagé preview/export via `paletteRender(canvas, W, H)`. Onglet `setTabPalette` dans la modale Export, chemin d'export partagé avec `contactSheet`. Ne dépend pas de `clipsMetadata`
 - `exportPrint(fmt)` — Print ('jpg'|'png'|'pdf') : contact sheet prêt à imprimer, taille papier réelle (mm) + DPI réel, marges T/B/L/R en mm, crop global (ratio cible ou trim pixels T/B/L/R) appliqué à toutes les images avant mise en grille. Rendu partagé preview/export via `printRender(canvas, W, preloadedImgs, pageIndex, overrideH)`, grille calculée avec `csCalcGrid()` (réutilisé, aspect uniforme après crop). Pane `setPanePrint` dans la modale Export, chemin d'export dédié `print` (onglet Paths). Pas de titre/watermark/prod-info/color-band — volontairement minimal, contrairement à Contact Sheet
 
-### EDL — logique de matching
-`exported_filename` est `null` dans les métadonnées actuelles.  
-Matching via `clip_name` + `source_tc` extraits du nom du fichier still :  
-Pattern filename : `{scene}_{shot}_{take}_{ClipName.mxf}_{HH}_{MM}_{SS}_{FF}.jpg`  
-→ lookup dans `markers_metadata` → champ `timeline_tc` utilisé pour le record TC.  
-Format EDL : `source 00:00:00:00 00:00:00:01 | record tcIn tcOut`.
+### Rapports (vue Clips Report + PDF Shoot / Clips / QC)
+- `clipVal(clip, key)` — lecture d'un champ : `metadata`, puis `clip_properties` si absent **ou vide**. Ne pas relire les blocs à la main
+- `isGoodTake(clip)` — seule façon de tester une prise cerclée. Resolve ≤ 20 écrit `Good Take` = `"1"`/`"0"` ; Resolve 21 en a fait un champ Tags (Good Take / Untagged / Rejected) et écrit `"true"`/`"false"`. Ne jamais comparer à `'1'`
+- `reportShootDay(clips)` — "Shooting Day" = `Shoot Day` des clips, jamais le nom de timeline (ligne omise si vide)
+- `reportTitleFor(clips, type)` — titre d'un PDF (`type` : shoot/clips/qc), un nom par rapport (`loadReportNames()` / `saveReportName()`, clé `stills-report-names`, reprise de l'ancien `stills-report-title` commun), pris en compte si son bouton « ✎ Custom » est actif (coloré) ; sinon ou vide = nom de timeline. Un seul champ ouvert à la fois (`toggleReportName()`). Tokens `[Timeline]` `[Report Type]` (type de rapport) `[Shoot Day]` `[Project]` `[Production]`, insérés au curseur par les boutons `.token-btn`. Un « / » tapé crée un sous-dossier dans le chemin d'export (`reportNameParts()`, `reportSave()`) et le titre du PDF est la dernière partie ; un « / » dans la valeur d'un token devient « - ». Sans chemin d'export (téléchargement), pas de dossier : avertissement dans la modale. `reportFileName()` : le fichier suit le titre, suffixe `_shoot_report`… omis si `[Report Type]` est utilisé ; ALE/CSV gardent le nom de timeline
+- `getReportClips()` — liste filtrée + triée, source unique de la vue (`#reportToolbar`) et des 3 PDF. `reportFilter` (good/cam/scene/day/colors, remis à zéro via `noReportFilter()`) est remis à zéro à chaque ouverture de dossier, `reportSort` est persisté (`stills-report-sort`) ; la recherche compte comme un filtre. Bouton « American slating » (`reportSort.slating`, persisté, indépendant de celui du Merge Mode) : `reportSceneKey()` ramène la scène à son numéro (`_slateNum`) pour le filtre Scene, et le tri Scene groupe par numéro puis libellé. Tri Timecode : par Shoot Day d'abord. Second niveau (`reportSort.then`/`thenDesc`, persistés) : choix permis dans `REPORT_SORT_THEN` (masqué pour timeline/timecode/name, qui ordonnent déjà tout), ordre final = niveau 1 + niveau 2 + `REPORT_SORT_TAIL`. Filtre actif → mention « Filtered: … » dans le PDF et suffixe `_filtered`. ALE/CSV ignorent toujours les filtres ; le Shoot Report est agrégé, le tri n'y a pas d'effet
+
+### Lien still ↔ clip (vignettes, rapports, EDL, tri par scène, légendes)
+- **Source unique : `getMarkerLookup()`**, construit à partir des fichiers **réellement présents** (`clipsMetadata.stills`, ajouté par `/api/metadata`), jamais à partir de `exported_filename` seul : un JSON de timeline complète liste des marqueurs jamais exportés, et un nouvel export partiel réécrit le JSON en oubliant les stills précédentes. Ne jamais faire `imgUrl(marker.exported_filename)`
+- Lien **exact** (still → marqueur) : nom enregistré (même dossier via `still_dir`, sinon dossier parent), ou nom du clip + source TC / frame timeline dans le nom de fichier
+- Lien **inexact** (`inexact: true`) : seul le clip est connu (son nom est dans le nom de fichier) → métadonnées du clip, mais pas de timecode (EDL à `00:00:00:00`). Cas aussi du « skip grab », qui donne le même nom à tous les marqueurs d'un clip : lien exact seulement s'il y a autant de fichiers que de marqueurs
+- `findMarkerForImage(path)` — still → marqueur ; `clipStills(clipName)` — stills présentes d'un clip ; `clipThumb(clipName)` — vignette à afficher (vue + PDF). `stills-thumb-prefs` stocke un nom de fichier (les anciens index numériques restent lus)
+- Format EDL : `source 00:00:00:00 00:00:00:01 | record tcIn tcOut`
+
+- Tri par scène : toujours `_sceneCmp()` (règles American slating : lettres ignorées si la scène a un chiffre, scènes sans chiffre en dernier) puis `_natCmp()`, y compris dans `csSortByScene()` / `csGetSceneGroups()`. Ne pas comparer avec `<`/`>` : `19` et `19A` n'y sont pas ordonnés
+
+### Couleurs de marqueurs
+- `marker_color` (nom Resolve : Blue, Red…) écrit par le script Resolve dans chaque entrée de `markers_metadata` ; absent des anciens JSON → pastilles masquées. `stillColor(path)`, `clipColors(clipName)`, `''` = « No color »
+- Points sans texte (nom + nombre en info-bulle), communs aux deux vues, `renderColorChips()` : galerie (`galleryColors`, filtré dans `applySortToImages()`, à droite de « Inverse ») et Clips Report (`reportFilter.colors`). États indépendants, vidés à l'ouverture d'un dossier
+- Galerie filtrée : `allImages` = stills **visibles**, `allImagesBase` = toutes. Select all / Inverse ne touchent que les visibles. La sélection active n'est jamais filtrée
+- Report filtré : vignettes et détail via `reportStills()`, donc uniquement les stills des couleurs choisies (PDF compris)
+
+### Dossier par onglet
+- URL : `?path=…` + `&subfolders=1` si « Include subfolders » est coché (écrite par `loadFolder()`, relue au démarrage) — un rechargement rouvre le dossier dans le même mode
+- Le serveur est partagé entre les onglets : chaque requête nomme le dossier de son onglet (`openedPath` → en-tête `X-Stills-Dir` dans `api()`, `?dir=` dans `imgUrl()`), lu par `request_folder()` côté serveur (seuls les dossiers passés par `/api/open` sont acceptés). Toute nouvelle route liée au dossier doit passer par `request_folder()`, pas par le `current_dir` global
 
 ### Export / Contact Sheet
 - `initCsSettings()` — charge depuis localStorage au démarrage
@@ -154,6 +173,13 @@ Format EDL : `source 00:00:00:00 00:00:00:01 | record tcIn tcOut`.
 - `initPrintSettings()` / `savePrintSettings()` — `PRINT_SETTING_IDS` (gère les checkboxes via `el.type === 'checkbox'`, comme `CS_SETTING_IDS`), clé localStorage `stills-print-settings`
 - Chemin d'export dédié `path_print` (onglet Paths, `PATH_IDS`)
 - `.cs-settings` du pane Print élargi à 340px en inline style (au lieu des 260px par défaut de la classe) pour que les labels de marges ("Margin top/bottom/left/right (mm)") ne soient pas coupés. Le pane Contact Sheet reprend la même largeur 340px (même inline style) pour que les deux panes soient visuellement alignés
+
+### Export / Email (envoi Gmail)
+- **Authentification** : API Gmail + OAuth « Desktop app », scope `gmail.send` (+ `userinfo.email` pour afficher le compte). Secrets **hors projet** dans `~/.stills-manager/mail/` (`client_secret.json`, `token.json`, `account.json`, `recipients.json`, `mail-log.jsonl`, fichiers en 0600). Dépendances Google importées en lazy côté serveur (`_mail_libs()`), statut `libs:false` si absentes → `pip install -r requirements.txt`
+- **Routes `server.py`** : `/api/mail/status`, `/client-secret`, `/auth` (flux OAuth local, bloquant jusqu'au consentement), `/disconnect`, `/send` (un destinataire par appel, pièces jointes base64 `attachments:[{filename,data}]`, limite ~24 Mo), `/recipients` GET/POST (validation des adresses). Toutes passent par `_mail_guard()` : refuse tout `Host`/`Origin` ≠ `127.0.0.1|localhost:PORT` (un site tiers ne peut pas déclencher un envoi). En-têtes injectés (`\n`) → 400
+- **Settings** (`#wmModal`) : onglet **Email** (`openMail()`, connexion + défauts objet/corps/pause/taille max, clé `stills-mail-defaults`) et onglet **Recipients** (`openRecipients()`, liste `{name,email,enabled,watermark,closedSet}` enregistrée côté serveur dans `recipients.json`, import/export JSON). Défauts à l'ajout : watermark coché, closed set décoché
+- **Envoi** : entrée « Send by Email » de `#expListModal` (pane `setPaneMail`, `initMailPane()`). `runMailSend(recipients, isTest)` : confirmation listant chaque destinataire (nb de stills, watermark, closed set), puis par destinataire `buildMailPdfs(r, type)` qui force `excludeClosedSet = !r.closedSet`, `wmBatch`/`wmSuppress` selon `r.watermark` et active `mailCapture` — `pdfSave()` stocke alors le PDF en mémoire au lieu de l'écrire — avant d'appeler le vrai `exportPDF()` / `exportCS('pdf')` / `exportPrint('pdf')` (type choisi à chaque envoi). État restauré en `finally`. Pause entre envois, bouton Stop, rapport ✓/✗ par destinataire. « Send test to me » envoie le vrai PDF à soi seul. Le format Print n'a pas de filigrane (comportement propre à Print)
+- `csDrawWatermark()` respecte `wmSuppress` (filigrane coupé pour un destinataire sans WM)
 
 ### Live Mode (crop sensor)
 - `getLiveCropDims()` / `getLiveTransform()` / `cropImgEl()`

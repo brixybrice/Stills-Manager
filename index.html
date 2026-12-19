@@ -100,9 +100,9 @@ body.light #poweredBy a:hover { color: #888; }
 #galleryPanel { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 #galleryHeader {
   padding: 10px 16px; border-bottom: 1px solid #222;
-  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; flex-shrink: 0;
 }
-#galleryHeader h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #555; }
+#galleryHeader h2 { white-space: nowrap; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #555; }
 #galleryHeader span { font-size: 12px; color: #444; }
 #selectAllBtn, #invertGalSelBtn {
   font-size: 11px; color: #555; background: transparent; border: 1px solid #333;
@@ -115,7 +115,7 @@ body.light #poweredBy a:hover { color: #888; }
   border-radius: 4px; padding: 2px 8px; cursor: pointer; margin-left: 8px; flex-shrink: 0;
 }
 #multiAddBtn:hover, .zoom-btn:hover { color: #aaa; border-color: #555; }
-#multiAddBtn { color: #f5a623; border-color: #f5a623; }
+#multiAddBtn { min-width: 146px; color: #f5a623; border-color: #f5a623; }
 .zoom-group { display: flex; align-items: center; }
 .zoom-group .zoom-btn { margin-left: 0; padding: 2px 9px; font-size: 13px; line-height: 1.2; }
 .zoom-group .zoom-btn + .zoom-btn { border-left: none; border-radius: 0 4px 4px 0; }
@@ -287,6 +287,14 @@ body.light #poweredBy a:hover { color: #888; }
 }
 .thumb-wrap.gal-flash-add    { animation: galSelectFlash   0.9s ease-out forwards; }
 .thumb-wrap.gal-flash-remove { animation: galDeselectFlash 0.9s ease-out forwards; }
+/* Closed set (Merge Mode + American Slating): scene label contains an "S" → sensitive still */
+.thumb-wrap.sensitive:not(.multi),
+.thumb-wrap.sensitive:not(.multi):hover { border-color: #e53935; box-shadow: 0 0 0 1px #e53935, inset 0 0 0 2px rgba(229,57,53,0.55); }
+.thumb-wrap.sensitive::after {
+  content: 'S'; position: absolute; top: 4px; left: 4px; z-index: 2; pointer-events: none;
+  min-width: 16px; height: 16px; line-height: 16px; text-align: center; border-radius: 3px;
+  background: #e53935; color: #fff; font-size: 10px; font-weight: 700;
+}
 
 /* ── Selection panel ── */
 #selPanel {
@@ -579,13 +587,13 @@ kbd {
   align-items: center; justify-content: center;
 }
 #exportModal.open { display: flex; }
+#exportModal .export-box { width: 510px; }
 .export-box {
   background: #1e1e1e; border: 1px solid #333; border-radius: 8px;
   width: 460px; max-width: 95vw;
   display: flex; flex-direction: column; overflow: hidden;
 }
 .export-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
-.export-desc { font-size: 12.5px; color: #555; }
 .export-options { display: flex; flex-direction: column; gap: 3px; }
 .export-option {
   display: flex; align-items: center; gap: 14px;
@@ -884,6 +892,58 @@ body.light .cs-nav-btn:hover { background: rgba(255,255,255,0.95); }
 #reportSearchInput::placeholder { color: #444; }
 .clip-card.hidden { display: none; }
 
+#reportToolbar {
+  display: none; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px 16px; border-bottom: 1px solid #2a2a2a; flex-shrink: 0;
+  font-size: 12px; color: #777;
+}
+#reportToolbar.active { display: flex; }
+#reportToolbar select, .report-name input {
+  background: #2a2a2a; border: 1px solid #383838; border-radius: 4px;
+  color: #ccc; font-size: 12px; font-family: inherit; padding: 4px 6px; outline: none;
+}
+#reportToolbar select { max-width: 170px; }
+/* Marker color filter (gallery header, report toolbar): one compact group of dots, no text */
+.color-chips { display: none; flex-shrink: 0; border: 1px solid #333; border-radius: 4px; overflow: hidden; }
+.color-chips.active { display: flex; }
+#galleryColors { margin-left: 8px; }
+.color-chip { display: flex; background: transparent; border: none; border-radius: 0; padding: 5px 6px; cursor: pointer; }
+.color-chip:hover { background: #2a2a2a; }
+.color-chip.active { background: #444; }
+.color-chips:has(.active) .color-chip:not(.active):not(:hover) .color-dot { opacity: 0.35; }
+.color-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,0.45); }
+.color-dot.none { background: transparent; border: 1px dashed #888; box-shadow: none; }
+.thumb-wrap > .color-dot { position: absolute; right: 8px; bottom: 8px; width: 10px; height: 10px; z-index: 2; pointer-events: none; }
+.clip-card-name .color-dot { display: inline-block; margin-left: 6px; }
+#reportThen { display: flex; align-items: center; gap: 6px; }
+#reportToolbar select.active { border-color: #006D78; color: #fff; }
+#reportToolbar select:focus, .report-name input:focus { border-color: #006D78; }
+#reportToolbar .rt-sep { width: 1px; height: 18px; background: #333; margin: 0 4px; }
+#reportCount { margin-left: auto; }
+.report-row { display: flex; align-items: center; gap: 8px; }
+.report-row .export-option { flex: 1; min-width: 0; }
+.report-row .sort-btn { flex-shrink: 0; }
+.report-name { display: none; flex-direction: column; gap: 6px; padding: 0 0 10px 43px; font-size: 11.5px; color: #777; }
+.report-name.open { display: flex; }
+.report-name input { padding: 7px 9px; font-size: 13px; width: 100%; box-sizing: border-box; }
+.report-name-hint.warn { color: #d9a441; }
+body.light .report-name-hint.warn { color: #a06a00; }
+.token-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.token-btn { background: #2a2a2a; border: 1px solid #383838; border-radius: 10px; color: #aaa; font-size: 11px; font-family: inherit; padding: 2px 9px; cursor: pointer; }
+.token-btn:hover { border-color: #006D78; color: #fff; }
+body.light .token-btn { background: #f2f2f2; border-color: #d8d8d8; color: #555; }
+body.light .token-btn:hover { border-color: #006D78; color: #006D78; }
+.report-scope { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0 6px 14px; font-size: 12px; color: #d9a441; }
+.report-scope.active { display: flex; }
+body.light #reportToolbar { border-bottom-color: #e8e8e8; }
+body.light #reportToolbar .rt-sep { background: #ddd; }
+body.light .color-chips { border-color: #d0d0d0; }
+body.light .color-chip:hover { background: #eee; }
+body.light .color-chip.active { background: #ccc; }
+body.light #reportToolbar select, body.light .report-name input { background: #fff; border-color: #d8d8d8; color: #333; }
+body.light #reportToolbar select.active { border-color: #006D78; color: #006D78; }
+body.light .report-scope { color: #a06a00; }
+
 /* Fixed-height row: thumbnail left, metadata right */
 .clip-card {
   min-height: 160px;
@@ -1138,7 +1198,6 @@ body.light kbd { background: #f2f2f2; border-color: #d4d4d4; color: #444; }
 
 /* Export modal */
 body.light .export-box { background: #fff; border-color: #d8d8d8; }
-body.light .export-desc { color: #bbb; }
 body.light .export-option:hover { background: #f5f5f5; border-color: #e4e4e4; }
 body.light .export-option-name { color: #333; }
 body.light .export-option-desc { color: #bbb; }
@@ -1265,6 +1324,34 @@ body.light #thumbContextMenu button:disabled { color: #ccc; }
 body.light #serverDownBox { background: #fff; color: #333; border-color: #ccc; }
 body.light #serverDownBox code { background: #eee; }
 
+/* ── Email (Settings + Export) ── */
+.mail-col { display:flex; flex-direction:column; gap:12px; max-width:620px; }
+.mail-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.mail-actions button { width:auto; padding:7px 14px; font-size:12px; }
+.mail-status { font-size:12px; color:#999; line-height:1.5; }
+.mail-status.ok { color:#6fcf97; } .mail-status.err { color:#ef9a9a; }
+.mail-field { display:flex; flex-direction:column; gap:5px; }
+.mail-field label { font-size:11px; color:#555; text-transform:uppercase; letter-spacing:.6px; }
+.mail-field input[type=text], .mail-field input[type=number], .mail-field textarea, .mail-field select {
+  background:#212121; border:1px solid #2e2e2e; border-radius:4px; color:#bbb; font-size:13px;
+  padding:7px 10px; font-family:inherit; width:100%; box-sizing:border-box; }
+.mail-field textarea { min-height:110px; resize:vertical; }
+.mail-help { font-size:11px; color:#777; line-height:1.6; }
+.mail-help a { color:#4db6c4; text-decoration:underline; cursor:pointer; }
+.mail-help a:hover { color:#7fd3de; }
+body.light .mail-help a { color:#00707c; }
+.mail-help code { background:#1a1a1a; padding:1px 5px; border-radius:3px; }
+.rcp-grid { display:grid; grid-template-columns: 26px minmax(100px,1fr) minmax(140px,1.4fr) 74px 74px 28px; gap:6px 8px; align-items:center; }
+.rcp-grid .rcp-h { font-size:10px; color:#666; text-transform:uppercase; letter-spacing:.5px; text-align:center; }
+.rcp-grid input[type=text] { background:#212121; border:1px solid #2e2e2e; border-radius:4px; color:#bbb; font-size:12px; padding:6px 8px; width:100%; box-sizing:border-box; }
+.rcp-grid input[type=text].bad { border-color:#e53935; }
+.rcp-grid input[type=checkbox] { justify-self:center; accent-color:#006D78; }
+.mail-rcp-pick { display:flex; flex-direction:column; gap:4px; max-height:190px; overflow-y:auto; border:1px solid #2e2e2e; border-radius:4px; padding:6px 8px; }
+.mail-rcp-pick label { display:flex; gap:8px; align-items:center; font-size:12px; color:#bbb; cursor:pointer; }
+.mail-rcp-pick .tags { margin-left:auto; font-size:10px; color:#777; }
+body.light .mail-field input[type=text], body.light .mail-field input[type=number], body.light .mail-field textarea, body.light .mail-field select,
+body.light .rcp-grid input[type=text] { background:#fff; border-color:#d4d4d4; color:#333; }
+
 /* ── Sort & Merge controls ── */
 .sort-group { display: flex; }
 .sort-group .sort-btn { border-radius: 0; }
@@ -1291,6 +1378,10 @@ body.light #serverDownBox code { background: #eee; }
 #mergeBanner button:hover { color: #fff; border-color: #9c7fd4; }
 #americanSlatingLabel { font-size: 11px; color: #b39ddb; display: flex; align-items: center; gap: 4px; cursor: pointer; margin-left: auto; }
 #americanSlatingLabel input { accent-color: #9c7fd4; cursor: pointer; }
+#closedSetLabel { font-size: 11px; color: #ef9a9a; display: flex; align-items: center; gap: 4px; cursor: pointer; margin-left: 10px; }
+#closedSetLabel input { accent-color: #e53935; cursor: pointer; }
+#closedSetLabel.disabled { opacity: 0.4; cursor: not-allowed; }
+#closedSetLabel.disabled input { cursor: not-allowed; }
 #mergeFolderPicker {
   position: absolute; top: calc(100% + 4px); left: 0; z-index: 200;
   background: #1e1e2e; border: 1px solid #5c3f8f; border-radius: 6px;
@@ -1368,7 +1459,8 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
             <h2 id="galleryTitle">Images</h2>
             <button id="selectAllBtn">Select all</button>
             <button id="invertGalSelBtn">Inverse</button>
-            <button id="multiAddBtn" style="display:none"></button>
+            <div id="galleryColors" class="color-chips" role="group" aria-label="Filter by marker color"></div>
+            <button id="multiAddBtn" style="visibility:hidden"></button>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
             <div class="zoom-group">
@@ -1394,9 +1486,46 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
           <label id="americanSlatingLabel" title="Scene sort: ignore letters when a scene has digits (62, 62A, V62, V62B → 62). Scenes without digits (VAY) stay alphabetical.">
             <input type="checkbox" id="americanSlating" onchange="setAmericanSlating(this.checked)"> American Slating
           </label>
+          <button id="removeClosedSetBtn" onclick="removeClosedSetFromSel()" style="display:none" title="Remove the closed set stills (scene contains an S) from the active selection">Remove from selection</button>
+          <label id="closedSetLabel" class="disabled" title="Needs American Slating. Marks in red the stills whose scene contains an &quot;S&quot; (sensitive / closed set).">
+            <input type="checkbox" id="closedSet" disabled onchange="setClosedSet(this.checked)"> Closed set
+          </label>
           <button onclick="exitMergeMode()">✕ Exit</button>
         </div>
         <div id="imageGrid"></div>
+      </div>
+      <div id="reportToolbar">
+        <label for="reportSort">Sort</label>
+        <select id="reportSort">
+          <option value="timeline">Timeline order</option>
+          <option value="timecode">Timecode</option>
+          <option value="camera">Camera</option>
+          <option value="scene">Scene / Shot / Take</option>
+          <option value="slate">Scene / Shot</option>
+          <option value="name">Clip name</option>
+        </select>
+        <button class="sort-btn" id="reportSortDir" title="Reverse the sort order">↑</button>
+        <span id="reportThen">
+          <label for="reportSort2">then</label>
+          <select id="reportSort2">
+            <option value="">—</option>
+            <option value="timecode">Timecode</option>
+            <option value="camera">Camera</option>
+            <option value="scene">Scene / Shot / Take</option>
+            <option value="slate">Scene / Shot</option>
+            <option value="name">Clip name</option>
+          </select>
+          <button class="sort-btn" id="reportSortDir2" title="Reverse the second sort">↑</button>
+        </span>
+        <span class="rt-sep"></span>
+        <button class="sort-btn" id="reportGoodOnly" title="Show only the good (circled) takes">★ Good takes</button>
+        <select id="reportCam" aria-label="Filter by camera"></select>
+        <select id="reportScene" aria-label="Filter by scene"></select>
+        <button class="sort-btn" id="reportSlating" title="Scene filter and sort: group the scenes by number, ignoring letters (62, 62A, V62, V62B → 62). Scenes without digits (VAY) stay as they are.">American slating</button>
+        <select id="reportDay" aria-label="Filter by shoot day"></select>
+        <div id="reportColors" class="color-chips" role="group" aria-label="Filter by marker color"></div>
+        <button class="sort-btn" id="reportReset" title="Clear all filters and the search">Clear filters</button>
+        <span id="reportCount"></span>
       </div>
       <div id="reportView"></div>
     </div>
@@ -1502,8 +1631,69 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
         <button class="set-tab" id="setTabWm">Watermark</button>
         <button class="set-tab" id="setTabPaths">Paths</button>
         <button class="set-tab" id="setTabLive">Live Mode</button>
+        <button class="set-tab" id="setTabEmail">Email</button>
+        <button class="set-tab" id="setTabRecipients">Recipients</button>
       </div>
       <button class="btn-ghost" id="wmClose">✕</button>
+    </div>
+
+    <!-- Email (Gmail connection) pane -->
+    <div class="set-pane" id="setPaneEmail" style="display:none">
+      <div class="live-body">
+        <div class="mail-col">
+          <div class="live-col-title">Gmail connection</div>
+          <div class="mail-status" id="mailStatusLine">…</div>
+          <div class="mail-actions">
+            <button class="btn-secondary" id="mailImportSecret">Import client_secret.json</button>
+            <input type="file" id="mailSecretFile" accept=".json,application/json" style="display:none">
+            <button class="btn-teal" id="mailConnectBtn">Connect Gmail</button>
+            <button class="btn-secondary" id="mailDisconnectBtn">Disconnect</button>
+            <button class="btn-secondary" id="mailTestSimpleBtn" title="Sends a short plain test mail to your own address">Send test mail to me</button>
+          </div>
+          <details class="mail-help">
+            <summary style="cursor:pointer">One-time Google setup (7 steps)</summary>
+            <ol style="margin:8px 0 0 16px;padding:0">
+              <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a> → create a project (free).</li>
+              <li>APIs &amp; Services → Library → enable the <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener noreferrer"><b>Gmail API</b></a>.</li>
+              <li><a href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noopener noreferrer">Google Auth Platform → Branding</a>: app name, support email and developer email (your Gmail), then Save.</li>
+              <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener noreferrer">Audience</a>: External, add your Gmail as test user, then <b>Publish app</b> (production) — in "Testing" the token expires after 7 days. <a href="https://console.cloud.google.com/auth/scopes" target="_blank" rel="noopener noreferrer">Data Access</a>: add the scope <code>gmail.send</code>.</li>
+              <li><a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clients</a> → Create client → <b>Desktop app</b>.</li>
+              <li>Download the JSON and import it above.</li>
+              <li>Click <b>Connect Gmail</b>, accept in your browser (an "unverified app" warning is normal for a personal app).</li>
+            </ol>
+            <div style="margin-top:6px">Only the permission to <b>send</b> mail is requested. Secrets are stored in <code>~/.stills-manager/mail/</code>, never in the project folder.</div>
+          </details>
+          <div class="live-col-title" style="margin-top:8px">Defaults for each sending</div>
+          <div class="mail-field"><label>Subject</label><input type="text" id="mailDefSubject" placeholder="Stills — {project}"></div>
+          <div class="mail-field"><label>Message</label><textarea id="mailDefBody" placeholder="Hello {name},&#10;&#10;Please find the stills attached."></textarea></div>
+          <div class="mail-help">Tokens: <code>{name}</code> (recipient name) · <code>{project}</code> (Settings → Production).</div>
+          <div style="display:flex;gap:16px">
+            <div class="mail-field" style="flex:1"><label>Pause between mails (s)</label><input type="number" id="mailDefPause" min="0" max="60" step="0.5"></div>
+            <div class="mail-field" style="flex:1"><label>Max attachment size (MB)</label><input type="number" id="mailDefMaxMb" min="1" max="24" step="1"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wm-foot"><div style="flex:1"></div><button class="btn-teal" id="mailCfgDone" style="width:auto;padding:9px 18px">Done</button></div>
+    </div>
+
+    <!-- Recipients pane -->
+    <div class="set-pane" id="setPaneRecipients" style="display:none">
+      <div class="live-body">
+        <div class="mail-col" style="max-width:760px">
+          <div class="live-col-title">Recipients</div>
+          <div class="mail-help">Saved in <code>~/.stills-manager/mail/recipients.json</code> and exportable / importable as a separate JSON file.
+            <b>WM</b> = the PDF carries this person's name as watermark. <b>Closed set</b> = this person also receives the "closed set" stills (unticked: they are removed from their PDF).</div>
+          <div class="rcp-grid" id="rcpGrid"></div>
+          <div class="mail-actions">
+            <button class="btn-secondary" id="rcpAdd">+ Add</button>
+            <button class="btn-secondary" id="rcpImport">Import JSON</button>
+            <button class="btn-secondary" id="rcpExport">Export JSON</button>
+            <input type="file" id="rcpFile" accept=".json,application/json" style="display:none">
+          </div>
+          <div class="mail-status" id="rcpStatus"></div>
+        </div>
+      </div>
+      <div class="wm-foot"><div style="flex:1"></div><button class="btn-teal" id="rcpDone" style="width:auto;padding:9px 18px">Done</button></div>
     </div>
 
     <!-- Watermark pane -->
@@ -1765,6 +1955,10 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
       <button class="btn-ghost" id="expListClose">✕</button>
     </div>
     <div class="export-body">
+      <label id="excludeClosedSetRow" style="display:flex;align-items:center;gap:8px;font-size:12px;margin:0 0 10px;color:#ef9a9a;cursor:pointer" title="Stills whose scene info contains an &quot;S&quot; are left out of the exported files. The selection itself is not changed.">
+        <input type="checkbox" id="excludeClosedSet" style="accent-color:#e53935" onchange="setExcludeClosedSet(this.checked)">
+        <span>Exclude closed set stills from exports <span id="excludeClosedSetCount" style="opacity:.7"></span></span>
+      </label>
       <div class="export-options">
         <div class="export-option" id="expListPdf">
           <div class="export-option-info">
@@ -1803,6 +1997,13 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
             <span class="export-option-desc">DaVinci Resolve Markers EDL for the active selection</span>
           </div>
         </div>
+        <hr class="export-sep">
+        <div class="export-option" id="expListMail">
+          <div class="export-option-info">
+            <span class="export-option-name">Send by Email</span>
+            <span class="export-option-desc">Personalised PDF per recipient, sent from your Gmail</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1825,10 +2026,16 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
         <p style="color:#777;font-size:13px;max-width:420px;line-height:1.7;text-align:center">One still per page, 16:9 landscape.<br>Watermark is applied automatically when configured in <button class="btn-ghost" onclick="closeMainExport();openWm()" style="padding:2px 8px;font-size:12px">Settings → Watermark</button>.</p>
       </div>
       <div class="wm-foot">
-        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;color:#777;font-size:12px">
-          <input type="checkbox" id="pdfAppendCS" style="accent-color:#006D78">
-          Append Contact Sheet to PDF export
-        </label>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;color:#777;font-size:12px">
+            <input type="checkbox" id="pdfAppendCS" style="accent-color:#006D78">
+            Append Contact Sheet to PDF export
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;color:#777;font-size:12px">
+            <input type="checkbox" id="pdfNoWm" style="accent-color:#006D78">
+            No watermark
+          </label>
+        </div>
         <div style="flex:1"></div>
         <button class="btn-success" id="exportBtn" style="width:auto;padding:9px 18px">Export PDF</button>
       </div>
@@ -2275,6 +2482,39 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
       </div>
     </div>
 
+    <!-- Email pane -->
+    <div class="set-pane" id="setPaneMail" style="display:none">
+      <div class="wm-body" style="flex-direction:column;overflow-y:auto;padding:16px 20px;gap:12px">
+        <div class="mail-status err" id="mailBanner" style="display:none">
+          Gmail is not connected. <button class="btn-ghost" onclick="closeMainExport();openMail()" style="padding:2px 8px;font-size:12px">Settings → Email</button>
+        </div>
+        <div class="mail-field">
+          <label>Recipients <button class="btn-ghost" onclick="closeMainExport();openRecipients()" style="padding:0 6px;font-size:11px;text-transform:none">edit list</button></label>
+          <div class="mail-rcp-pick" id="mailRcpPick"></div>
+          <div style="display:flex;gap:8px"><button class="btn-ghost" id="mailPickAll" style="font-size:11px;padding:2px 8px">All</button><button class="btn-ghost" id="mailPickNone" style="font-size:11px;padding:2px 8px">None</button></div>
+        </div>
+        <div class="mail-field">
+          <label>PDF to attach</label>
+          <select id="mailPdfType">
+            <option value="pdf">PDF Stills (one still per page)</option>
+            <option value="cs">Contact Sheet (PDF)</option>
+            <option value="print">Print (PDF — no watermark in this format)</option>
+          </select>
+          <div class="mail-help">Uses the current settings of that export (layout, crop, "Append Contact Sheet"…) and the active selection.</div>
+        </div>
+        <div class="mail-field"><label>Subject</label><input type="text" id="mailSubject"></div>
+        <div class="mail-field"><label>Message</label><textarea id="mailBody"></textarea></div>
+        <div class="mail-help">Tokens: <code>{name}</code> · <code>{project}</code>. Each mail is sent from your Gmail account.</div>
+        <div class="mail-status" id="mailProgress"></div>
+      </div>
+      <div class="wm-foot">
+        <button class="btn-secondary" id="mailTestBtn" style="width:auto;padding:9px 14px" title="Sends the real PDF to your own address only">Send test to me</button>
+        <div style="flex:1"></div>
+        <button class="btn-secondary" id="mailStopBtn" style="width:auto;padding:9px 14px;display:none">Stop</button>
+        <button class="btn-success" id="mailSendBtn" style="width:auto;padding:9px 18px">Send</button>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -2372,8 +2612,8 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
 
       <div class="help-section">
         <h4>Gallery</h4>
-        <p><strong>Click</strong> a thumbnail to mark it (amber border). <strong>Shift+click</strong> marks every image between the last clicked one and the current one. Marked images can be dragged into the Selection panel, or added with <kbd>Enter</kbd> / the "Add N to selection" button.</p>
-        <p><strong>Cmd+click</strong> a thumbnail to add or remove it from the active selection directly.</p>
+        <p><strong>Click</strong> a thumbnail to add or remove it from the active selection.</p>
+        <p><strong>Cmd+click</strong> a thumbnail to mark it (amber border), without selecting it yet. <strong>Shift+click</strong> marks every image between the last clicked one and the current one. Marked images can be dragged into the Selection panel, or added with <kbd>Enter</kbd> / the "Add N to selection" button.</p>
         <p><strong>Double-click</strong> a thumbnail (or its expand button) to open the image fullscreen.</p>
         <p>Selected images show a teal border and a numbered badge indicating their position in the current selection.</p>
         <p>The <strong>Select all</strong> button (next to the image count) adds all images in order to the active selection. It becomes <strong>Deselect all</strong> when every image is already selected.</p>
@@ -2468,42 +2708,69 @@ body.light #mergeFolderPicker label:hover { background: rgba(124,92,191,0.08); }
       <button class="btn-ghost" id="exportModalClose">✕</button>
     </div>
     <div class="export-body">
-      <p class="export-desc">Select the formats to generate:</p>
       <div class="export-options">
-        <label class="export-option">
-          <input type="checkbox" id="expOptShootReport">
-          <div class="export-option-info">
-            <span class="export-option-name">Shoot Report</span>
-            <span class="export-option-desc">Daily production report with crew and camera info</span>
-          </div>
-        </label>
-        <label class="export-option">
-          <input type="checkbox" id="expOptClipsReport">
-          <div class="export-option-info">
-            <span class="export-option-name">Clips Report</span>
-            <span class="export-option-desc">PDF document of the clips report view</span>
-          </div>
-        </label>
-        <label class="export-option">
-          <input type="checkbox" id="expOptQCReport">
-          <div class="export-option-info">
-            <span class="export-option-name">QC Report</span>
-            <span class="export-option-desc">Quality control report with selected takes and notes</span>
-          </div>
-        </label>
+        <div class="report-row">
+          <label class="export-option">
+            <input type="checkbox" id="expOptShootReport">
+            <div class="export-option-info">
+              <span class="export-option-name">Shoot Report</span>
+              <span class="export-option-desc">Daily production report with crew and camera info</span>
+            </div>
+          </label>
+          <button class="sort-btn" data-report="shoot" title="Custom name for this PDF">✎ Custom</button>
+        </div>
+        <div class="report-name" data-report="shoot">
+          <input type="text" spellcheck="false" aria-label="Custom name, Shoot Report">
+          <div class="token-row"><button type="button" class="token-btn" title="Insert [Timeline]">Timeline</button><button type="button" class="token-btn" title="Insert [Report Type]">Report Type</button><button type="button" class="token-btn" title="Insert [Shoot Day]">Shoot Day</button><button type="button" class="token-btn" title="Insert [Project]">Project</button><button type="button" class="token-btn" title="Insert [Production]">Production</button></div>
+          <span class="report-name-hint">A “/” creates a subfolder</span>
+        </div>
+        <div class="report-row">
+          <label class="export-option">
+            <input type="checkbox" id="expOptClipsReport">
+            <div class="export-option-info">
+              <span class="export-option-name">Clips Report</span>
+              <span class="export-option-desc">PDF document of the clips report view</span>
+            </div>
+          </label>
+          <button class="sort-btn" data-report="clips" title="Custom name for this PDF">✎ Custom</button>
+        </div>
+        <div class="report-name" data-report="clips">
+          <input type="text" spellcheck="false" aria-label="Custom name, Clips Report">
+          <div class="token-row"><button type="button" class="token-btn" title="Insert [Timeline]">Timeline</button><button type="button" class="token-btn" title="Insert [Report Type]">Report Type</button><button type="button" class="token-btn" title="Insert [Shoot Day]">Shoot Day</button><button type="button" class="token-btn" title="Insert [Project]">Project</button><button type="button" class="token-btn" title="Insert [Production]">Production</button></div>
+          <span class="report-name-hint">A “/” creates a subfolder</span>
+        </div>
+        <div class="report-row">
+          <label class="export-option">
+            <input type="checkbox" id="expOptQCReport">
+            <div class="export-option-info">
+              <span class="export-option-name">QC Report</span>
+              <span class="export-option-desc">Quality control report with selected takes and notes</span>
+            </div>
+          </label>
+          <button class="sort-btn" data-report="qc" title="Custom name for this PDF">✎ Custom</button>
+        </div>
+        <div class="report-name" data-report="qc">
+          <input type="text" spellcheck="false" aria-label="Custom name, QC Report">
+          <div class="token-row"><button type="button" class="token-btn" title="Insert [Timeline]">Timeline</button><button type="button" class="token-btn" title="Insert [Report Type]">Report Type</button><button type="button" class="token-btn" title="Insert [Shoot Day]">Shoot Day</button><button type="button" class="token-btn" title="Insert [Project]">Project</button><button type="button" class="token-btn" title="Insert [Production]">Production</button></div>
+          <span class="report-name-hint">A “/” creates a subfolder</span>
+        </div>
+        <div class="report-scope" id="reportScopeRow">
+          <span id="reportScope"></span>
+          <button class="sort-btn" id="reportScopeClear">Clear filters</button>
+        </div>
         <hr class="export-sep">
         <label class="export-option">
           <input type="checkbox" id="expOptALE">
           <div class="export-option-info">
             <span class="export-option-name">ALE</span>
-            <span class="export-option-desc">Avid Log Exchange — import into Avid Media Composer</span>
+            <span class="export-option-desc">Avid Log Exchange — always all clips, filters ignored</span>
           </div>
         </label>
         <label class="export-option">
           <input type="checkbox" id="expOptCSV">
           <div class="export-option-info">
             <span class="export-option-name">CSV</span>
-            <span class="export-option-desc">Spreadsheet with all clip metadata</span>
+            <span class="export-option-desc">Spreadsheet with all clip metadata — filters ignored</span>
           </div>
         </label>
       </div>
@@ -2559,7 +2826,6 @@ let lbIdx       = 0;
 let lbContext   = 'gallery'; // 'gallery' | selection name
 let sortable    = null;
 let saveTimer   = null;
-let lastToggled = null;
 let lastRangeAnchor  = null; // { idx, adding } for shift+click range
 let lbCompareMode   = false;
 let lbCompareNameA  = null;
@@ -2573,7 +2839,9 @@ let clipsMetadata = null;
 let mainView    = 'gallery'; // 'gallery' | 'report'
 
 let mergeMode     = false;  // Over-selection (Merge) mode
+let openedPath    = '';     // absolute path of the folder opened in this tab
 let allImagesBase = [];     // Images before sort (from server or cumul entry)
+let closedSet = false;       // Merge Mode + American Slating: flag stills whose scene contains an "S"
 let americanSlating = false; // Scene sort (Merge Mode): ignore letters when the scene contains digits
 let sortMode      = 'none'; // 'none' | 'alpha' | 'scene' | 'date' | 'source' | 'scene-source'
 let fileDates     = {};     // { relPath: mtime } for date sort
@@ -2586,11 +2854,21 @@ let clipDetailClipName = '';
 function thumbPrefs() {
   try { return JSON.parse(localStorage.getItem('stills-thumb-prefs') || '{}'); } catch { return {}; }
 }
-function saveThumbPref(clipName, idx) {
-  const p = thumbPrefs(); p[clipName] = idx;
+function saveThumbPref(clipName, still) {
+  const p = thumbPrefs(); p[clipName] = still.split('/').pop();
   localStorage.setItem('stills-thumb-prefs', JSON.stringify(p));
 }
-function getThumbPref(clipName) { return thumbPrefs()[clipName] || 0; }
+// Index of the preferred still in clipStills(clipName). Older prefs are indexes, newer ones are file names.
+function getThumbPref(clipName, stills = clipStills(clipName)) {
+  const pref = thumbPrefs()[clipName];
+  const idx = typeof pref === 'string' ? stills.findIndex(e => e.still.split('/').pop() === pref) : (pref || 0);
+  return Math.max(0, Math.min(idx, stills.length - 1));
+}
+// Path of the still that illustrates a clip in the report view and PDFs, or null.
+function clipThumb(clipName) {
+  const stills = reportStills(clipName);
+  return stills[getThumbPref(clipName, stills)]?.still || null;
+}
 
 // ─── Undo / Redo ──────────────────────────────────────────────────────────
 const HISTORY_LIMIT = 60;
@@ -2650,6 +2928,8 @@ function redo() {
 // ─── API helpers ───────────────────────────────────────────────────────────
 async function api(url, opts = {}) {
   let res;
+  // Name this tab's folder: the server is shared, another tab may have opened another one since
+  if (openedPath) opts = { ...opts, headers: { ...opts.headers, 'X-Stills-Dir': encodeURIComponent(openedPath) } };
   try { res = await fetch(url, opts); }
   catch (e) { setServerDown(true); throw e; }
   try { return await res.json(); }
@@ -2692,6 +2972,7 @@ async function apiPost(url, data) {
 function queueSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
+    saveTimer = null;
     await apiPost('/api/selections', { selections, selOrder, activeSel });
     showSaved();
   }, 350);
@@ -2705,8 +2986,13 @@ function showSaved() {
 
 // ─── Load folder ───────────────────────────────────────────────────────────
 async function loadFolder(path, recursive = false) {
+  if (saveTimer) {   // pending save: belongs to the folder we are leaving
+    clearTimeout(saveTimer); saveTimer = null;
+    await apiPost('/api/selections', { selections, selOrder, activeSel });
+  }
   const res = await apiPost('/api/open', { path, recursive });
   if (res.error) { alert(res.error); return; }
+  openedPath = res.path;
   pushRecentFolder(res.path);
 
   const imgRes = await api('/api/images');
@@ -2732,7 +3018,8 @@ async function loadFolder(path, recursive = false) {
   $('tabBar').style.display   = 'flex';
 
   const _base = location.pathname === '/report' ? '/report' : '/stills';
-  history.replaceState(null, '', _base + '?path=' + encodeURIComponent(res.path));
+  history.replaceState(null, '', _base + '?path=' + encodeURIComponent(res.path) + (recursive ? '&subfolders=1' : ''));
+  $('modalRecursive').checked = recursive;   // after a reload, the folder browser shows what is open
   resetMainView();
   renderAll();
   showSaved();
@@ -2765,6 +3052,10 @@ function resetMainView() {
   $('viewTabReport').classList.remove('active');
   $('tabBar').style.display           = 'flex';
   $('reportSearchInput').style.display = 'none';
+  $('reportSearchInput').value        = '';
+  reportFilter = noReportFilter();   // filters belong to the folder, the sort is a preference
+  galleryColors.clear();
+  $('reportToolbar').classList.remove('active');
   $('galleryView').style.display      = '';
   $('reportView').classList.remove('active');
   $('selPanel').style.display         = '';
@@ -2779,6 +3070,9 @@ async function loadMetadata(recursive = false) {
     clipsMetadata = null;
   }
   _markerLookup = null;  // invalidate cache — clipsMetadata just changed
+  syncReportFilters();
+  if (clipsMetadata) await applySortToImages();   // scenes and marker colors are known only now
+  else syncGalleryColors();
   if (clipsMetadata) {
     $('viewToggle').classList.add('visible');
     if (location.pathname === '/report') switchMainView('report');
@@ -2797,6 +3091,7 @@ function switchMainView(tab) {
   $('reportSearchInput').style.display = isReport ? '' : 'none';
   $('galleryView').style.display      = isReport ? 'none' : '';
   $('reportView').classList.toggle('active', isReport);
+  $('reportToolbar').classList.toggle('active', isReport);
   $('selPanel').style.display         = isReport ? 'none' : '';
   $('exportHeaderBtn').style.display  = isReport ? '' : 'none';
   if (isReport) renderReport();
@@ -2852,11 +3147,222 @@ function renderMetaFields(container, get) {
   });
 }
 
-function filterReport(q) {
-  const term = q.trim().toLowerCase();
-  $('reportView').querySelectorAll('.clip-card').forEach(c => {
-    c.classList.toggle('hidden', term !== '' && !c.dataset.search.includes(term));
+// ── Clip accessors shared by the report view and the PDF reports ──
+// `metadata` first, `clip_properties` when the field is missing or empty there.
+function clipVal(clip, key) {
+  for (const src of [clip.metadata, clip.clip_properties]) {
+    const v = src?.[key];
+    if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+  }
+  return '';
+}
+// Resolve ≤ 20 writes Good Take as "1"/"0". Resolve 21 turned it into a Tags field
+// (Good Take / Untagged / Rejected) and writes "true"/"false".
+const GOOD_TAKE_KEYS   = ['Good Take', 'GoodTake', 'Good_Take', 'Tags', 'Tag'];
+const GOOD_TAKE_VALUES = new Set(['1', 'true', 'yes', 'good', 'good take', 'goodtake', 'circled']);
+function isGoodTake(clip) {
+  return GOOD_TAKE_KEYS.some(k =>
+    clipVal(clip, k).split(/[,;]/).some(v => GOOD_TAKE_VALUES.has(v.trim().toLowerCase())));
+}
+const clipCamera   = c => clipVal(c, 'Camera #') || pdfParseCamLetter(c.clip_name) || '';
+const clipScene    = c => cleanSceneLabel(clipVal(c, 'Scene'));
+const clipShootDay = c => clipVal(c, 'Shoot Day');
+
+// "Shooting Day" of a report: the clips' own Shoot Day — never the timeline name.
+function reportShootDay(clips) {
+  const days = [...new Set(clips.map(clipShootDay).filter(Boolean))].sort(_natCmp);
+  return days.length > 2 ? `${days[0]} - ${days[days.length - 1]}` : days.join(', ');
+}
+// Custom name of a PDF cut at each "/": all the parts but the last are folders. Only a typed "/"
+// counts, not one inside a token's value. type: 'shoot' | 'clips' | 'qc'
+function reportNameParts(clips, type) {
+  const prod = loadProdData();
+  const timeline = clipsMetadata?.timeline || 'Report';
+  const tokens = { 'timeline': timeline, 'report type': REPORT_TYPES[type], 'shoot day': reportShootDay(clips), 'project': prod.project, 'production': prod.production };
+  const { on, text } = loadReportNames()[type];
+  const raw = (on ? text : '').split('/');
+  const parts = raw.map(p =>
+    p.replace(/\[(timeline|report type|shoot day|project|production)\]/gi, (_, t) => tokens[t.toLowerCase()] || '').trim());
+  return {
+    title: parts.pop() || timeline,
+    typed: /\[report type\]/i.test(raw[raw.length - 1]),
+    folders: parts.map(reportFileBase).filter(Boolean),
+  };
+}
+const reportTitleFor = (clips, type) => reportNameParts(clips, type).title;
+// Custom name of each PDF: { shoot|clips|qc: { on, text } }. Until one is saved, the single name
+// shared by the three reports (previous version) applies to all of them.
+function loadReportNames() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(REPORT_NAMES_KEY)); } catch {}
+  const text = localStorage.getItem('stills-report-title') || '', flag = localStorage.getItem('stills-report-title-on');
+  const old = { on: flag === null ? !!text : flag === '1', text };
+  return Object.fromEntries(Object.keys(REPORT_TYPES).map(t =>
+    [t, { on: !!(saved ? saved[t]?.on : old.on), text: String((saved ? saved[t]?.text : old.text) || '') }]));
+}
+function saveReportName(type, change) {
+  const names = loadReportNames();
+  Object.assign(names[type], change);
+  localStorage.setItem(REPORT_NAMES_KEY, JSON.stringify(names));
+}
+// File name of a report, without extension: its title minus the characters a file name cannot hold,
+// then the report type unless the custom name already has it ([Report Type])
+function reportFileName(clips, type) {
+  const { title, typed } = reportNameParts(clips, type);
+  return (reportFileBase(title) || 'Report') + (typed ? '' : `_${type}_report`) + reportFileSuffix();
+}
+function reportSave(doc, clips, type) {
+  return pdfSave(doc, `${reportFileName(clips, type)}.pdf`, `${type}Report`, reportNameParts(clips, type).folders);
+}
+function reportFileBase(title) {
+  return title.replace(/[\/\\:*?"<>|]/g, '-').replace(/^[.\s]+/, '').trim().replace(/\s+/g, '_');
+}
+
+// ── Report sort & filters: one state for the view and the Shoot / Clips / QC PDFs ──
+const REPORT_NAMES_KEY = 'stills-report-names';
+const REPORT_TYPES = { shoot: 'Shoot Report', clips: 'Clips Report', qc: 'QC Report' };
+const REPORT_SORT_KEY  = 'stills-report-sort';
+const noReportFilter = () => ({ good: false, cam: '', scene: '', day: '', colors: new Set() });
+let reportFilter = noReportFilter();
+let reportSort   = { key: 'timeline', desc: false, then: '', thenDesc: false, slating: false };   // slating: American slating, own switch (not Merge Mode's)
+try { Object.assign(reportSort, JSON.parse(localStorage.getItem(REPORT_SORT_KEY) || '{}')); } catch {}
+
+// Scene as used by the filter: its number only with American slating, else the full label.
+function reportSceneKey(c) {
+  const scene = clipScene(c), num = reportSort.slating ? _slateNum(scene) : null;
+  return num === null ? scene : String(num);
+}
+
+const REPORT_SORTS = {   // [keys]; the order left open by the user's two levels is settled by REPORT_SORT_TAIL
+  timeline: [],
+  timecode: [clipShootDay, c => clipVal(c, 'Start TC')],   // day first: timecodes restart every day
+  camera:   [clipCamera],
+  scene:    [reportSceneKey, clipScene, c => clipVal(c, 'Shot'), c => clipVal(c, 'Take')],
+  slate:    [reportSceneKey, clipScene, c => clipVal(c, 'Shot')],
+  name:     [c => c.clip_name || ''],
+};
+const REPORT_SORT_TAIL = {
+  timecode: [clipCamera],
+  camera:   REPORT_SORTS.timecode,
+  scene:    [clipCamera],
+  slate:    [c => clipVal(c, 'Take'), clipCamera],
+};
+// Second levels that can change something; timeline, timecode and name already order every clip.
+const REPORT_SORT_THEN = {
+  camera: ['timecode', 'scene', 'slate', 'name'],
+  scene:  ['timecode', 'camera', 'name'],
+  slate:  ['timecode', 'camera', 'scene', 'name'],
+};
+if (!REPORT_SORTS[reportSort.key]) reportSort.key = 'timeline';
+const reportSortThen = () => REPORT_SORT_THEN[reportSort.key]?.includes(reportSort.then) ? reportSort.then : '';
+
+// Every clip of the folder; rebuilt from the markers when there is no clips list (old format).
+function allReportClips() {
+  if (clipsMetadata?.clips?.length) return clipsMetadata.clips;
+  const byName = new Map();
+  Object.values(clipsMetadata?.markers_metadata || {})
+    .sort((a, b) => (a.timeline_frame || 0) - (b.timeline_frame || 0))
+    .forEach(m => {
+      if (!byName.has(m.clip_name)) byName.set(m.clip_name, {
+        clip_name: m.clip_name, metadata: m.metadata, clip_properties: m.clip_properties,
+        start_frame: m.timeline_frame, source_resolution: m.source_resolution });
+    });
+  return [...byName.values()];
+}
+function clipSearchText(clip) {
+  return [clip.clip_name, ...['Scene','Shot','Take','Camera #','Lens Type','Focal Point (mm)','Roll Card #','Shoot Day']
+    .map(k => clipVal(clip, k))].join(' ').toLowerCase();
+}
+const reportSearchTerm = () => $('reportSearchInput').value.trim().toLowerCase();
+
+// Filtered + sorted clips. The view passes withSearch = false: it hides cards live instead.
+function getReportClips(withSearch = true) {
+  const f = reportFilter, term = withSearch ? reportSearchTerm() : '';
+  const dir = reportSort.desc ? -1 : 1, then = reportSortThen(), dir2 = reportSort.thenDesc ? -1 : 1;
+  const keys = [
+    ...REPORT_SORTS[reportSort.key].map(k => [k, dir]),
+    ...(then ? REPORT_SORTS[then].map(k => [k, dir2]) : []),
+    ...(REPORT_SORT_TAIL[reportSort.key] || []).map(k => [k, dir]),
+  ];
+  return allReportClips().filter(c =>
+    (!f.good  || isGoodTake(c)) &&
+    (!f.cam   || clipCamera(c)   === f.cam) &&
+    (!f.scene || reportSceneKey(c) === f.scene) &&
+    (!f.day   || clipShootDay(c) === f.day) &&
+    (!f.colors.size || clipColors(c.clip_name).some(k => f.colors.has(k))) &&
+    (!term    || clipSearchText(c).includes(term))
+  ).sort((a, b) => {
+    for (const [key, d1] of keys) {
+      const x = key(a), y = key(b);
+      if (x === y) continue;
+      if (!x) return 1;          // missing values always last
+      if (!y) return -1;
+      const d = _natCmp(x, y);
+      if (d) return d * d1;
+    }
+    return ((a.start_frame || 0) - (b.start_frame || 0)) * dir;
   });
+}
+function reportFilterLabels() {
+  const f = reportFilter, term = $('reportSearchInput').value.trim();
+  return [f.good && 'Good takes only', f.cam && `Camera ${f.cam}`, f.scene && `Scene ${f.scene}${reportSort.slating ? ' (American slating)' : ''}`,
+          f.day && `Shoot day ${f.day}`,
+          f.colors.size && `Markers: ${[...f.colors].map(markerColorLabel).join(', ')}`, term && `Search "${term}"`].filter(Boolean);
+}
+
+// Refill the dropdowns from the current metadata and mirror the state into the toolbar.
+function syncReportFilters() {
+  const clips = allReportClips();
+  [['reportCam', 'cam', clipCamera, 'All cameras', 'Camera '],
+   ['reportScene', 'scene', reportSceneKey, 'All scenes', 'Scene '],
+   ['reportDay', 'day', clipShootDay, 'All shoot days', '']].forEach(([id, prop, fn, allLabel, prefix]) => {
+    const values = [...new Set(clips.map(fn).filter(Boolean))].sort(_natCmp);
+    if (!values.includes(reportFilter[prop])) reportFilter[prop] = '';
+    const el = $(id);
+    el.replaceChildren(new Option(allLabel, ''), ...values.map(v => new Option(prefix + v, v)));
+    el.value = reportFilter[prop];
+    el.classList.toggle('active', !!reportFilter[prop]);
+    el.style.display = values.length > 1 ? '' : 'none';
+  });
+  $('reportGoodOnly').classList.toggle('active', reportFilter.good);
+  renderColorChips($('reportColors'), clips.map(c => clipColors(c.clip_name)), reportFilter.colors, reportChanged);
+  $('reportSlating').classList.toggle('active', reportSort.slating);
+  $('reportSlating').style.display = clips.some(c => clipScene(c)) ? '' : 'none';
+  $('reportSort').value = reportSort.key;
+  $('reportSortDir').textContent = reportSort.desc ? '↓' : '↑';
+  $('reportSortDir').classList.toggle('active', reportSort.desc);
+  const thens = REPORT_SORT_THEN[reportSort.key], then = reportSortThen();
+  $('reportThen').style.display = thens ? '' : 'none';
+  [...$('reportSort2').options].forEach(o => { o.hidden = o.disabled = !!o.value && !thens?.includes(o.value); });
+  $('reportSort2').value = then;
+  $('reportSortDir2').style.display = then ? '' : 'none';
+  $('reportSortDir2').textContent = reportSort.thenDesc ? '↓' : '↑';
+  $('reportSortDir2').classList.toggle('active', reportSort.thenDesc);
+}
+function reportChanged() {
+  localStorage.setItem(REPORT_SORT_KEY, JSON.stringify(reportSort));
+  syncReportFilters();
+  closeClipDetail();     // its card index points into the previous list
+  renderReport();
+}
+function clearReportFilters() {
+  reportFilter = noReportFilter();
+  $('reportSearchInput').value = '';
+  reportChanged();
+}
+
+function filterReport() {
+  const term = reportSearchTerm();
+  const cards = $('reportView').querySelectorAll('.clip-card');
+  let shown = 0;
+  cards.forEach(c => {
+    const hide = term !== '' && !c.dataset.search.includes(term);
+    c.classList.toggle('hidden', hide);
+    if (!hide) shown++;
+  });
+  const total = allReportClips().length;
+  $('reportCount').textContent = shown === total ? `${total} clips` : `${shown} / ${total} clips`;
+  $('reportReset').style.display = reportFilterLabels().length ? '' : 'none';
 }
 
 function renderReport() {
@@ -2865,59 +3371,24 @@ function renderReport() {
   container.innerHTML = '';
   if (!clipsMetadata) return;
 
-  $('reportSearchInput').value = '';
-  filterReport('');
+  getReportClips(false).forEach(clip => buildClipCard(container, clip));
 
-  const clips   = clipsMetadata.clips || [];
-  const markers = clipsMetadata.markers_metadata || {};
-
-  // Build marker map: clip_name → markers sorted by timeline_frame
-  const markersByClip = {};
-  Object.values(markers).forEach(m => {
-    if (!markersByClip[m.clip_name]) markersByClip[m.clip_name] = [];
-    markersByClip[m.clip_name].push(m);
-  });
-  Object.values(markersByClip).forEach(arr =>
-    arr.sort((a, b) => (a.timeline_frame || 0) - (b.timeline_frame || 0))
-  );
-
-  if (clips.length) {
-    clips.slice()
-      .sort((a, b) => (a.start_frame || 0) - (b.start_frame || 0))
-      .forEach(clip => {
-        const clipMarkers = markersByClip[clip.clip_name] || [];
-        buildClipCard(container, clip.clip_name, clip.metadata || {}, clip.clip_properties || {}, clipMarkers, null, clip.file_size_bytes);
-      });
-  } else {
-    // markers-only fallback (old format)
-    const groups = new Map();
-    Object.values(markers)
-      .sort((a, b) => (a.timeline_frame || 0) - (b.timeline_frame || 0))
-      .forEach(m => {
-        if (!groups.has(m.clip_name)) groups.set(m.clip_name, []);
-        groups.get(m.clip_name).push(m);
-      });
-    groups.forEach((stills, clipName) => {
-      buildClipCard(container, clipName, stills[0].metadata || {}, stills[0].clip_properties || {},
-                    stills, stills[0].source_resolution || '');
-    });
-  }
-
+  filterReport();
   container.scrollTop = scrollTop;
 }
 
-function buildClipCard(container, clipName, meta, props, allMarkers, srcRes, fileSizeBytes) {
-  const prefIdx     = Math.min(getThumbPref(clipName), allMarkers.length - 1);
-  const firstMarker = allMarkers[Math.max(0, prefIdx)] || null;
+function buildClipCard(container, clip) {
+  const clipName = clip.clip_name || '', meta = clip.metadata || {}, props = clip.clip_properties || {};
+  const thumb = clipThumb(clipName);
   const card = document.createElement('div');
   card.className = 'clip-card';
 
-  // ── Thumbnail (first marker only)
+  // ── Thumbnail (preferred still among those present on disk)
   const thumbDiv = document.createElement('div');
   thumbDiv.className = 'clip-card-thumb';
-  if (firstMarker && firstMarker.exported_filename) {
+  if (thumb) {
     const img = document.createElement('img');
-    img.src = imgUrl(firstMarker.exported_filename);
+    img.src = imgUrl(thumb);
     img.loading = 'lazy'; img.alt = clipName; img.draggable = false;
     thumbDiv.appendChild(img);
     const hov = document.createElement('div'); hov.className = 'thumb-hover';
@@ -2930,10 +3401,7 @@ function buildClipCard(container, clipName, meta, props, allMarkers, srcRes, fil
   // ── Summary metadata (key fields only)
   const body = document.createElement('div');
   body.className = 'clip-card-body';
-  const get = k => {
-    const v = meta[k] !== undefined ? meta[k] : (props[k] !== undefined ? props[k] : '');
-    return v === null ? '' : String(v).trim();
-  };
+  const get = k => clipVal(clip, k);
 
   const nameEl = document.createElement('div');
   nameEl.className = 'clip-card-name';
@@ -2945,7 +3413,7 @@ function buildClipCard(container, clipName, meta, props, allMarkers, srcRes, fil
   nameEl.appendChild(nameText);
 
   const scene = get('Scene'), shot = get('Shot'), take = get('Take'),
-        good  = get('Good Take'), cam = get('Camera #');
+        good  = isGoodTake(clip), cam = get('Camera #');
   if (scene || shot || take || cam) {
     const label = document.createElement('span');
     label.className = 'clip-card-label';
@@ -2953,17 +3421,19 @@ function buildClipCard(container, clipName, meta, props, allMarkers, srcRes, fil
     if (scene) txt += scene;
     if (shot)  txt += (txt ? '/' : '') + shot;
     if (take)  txt += (txt ? '-' : '') + take;
-    if (good === '1') txt += '\u2605';
+    if (good)  txt += '\u2605';
     if (cam)   txt += ' (' + cam + ')';
     label.textContent = txt;
     nameEl.appendChild(label);
   }
 
+  clipColors(clipName).filter(Boolean).forEach(c => nameEl.appendChild(colorDot(c)));
+
   body.appendChild(nameEl);
   const grid = document.createElement('div');
   grid.className = 'clip-meta-grid';
   renderMetaFields(grid, get);
-  const sizeStr = fmtBytes(fileSizeBytes);
+  const sizeStr = fmtBytes(clip.file_size_bytes);
   if (sizeStr) {
     const sizeRow = document.createElement('div'); sizeRow.className = 'clip-meta-row';
     const sizeK = document.createElement('span'); sizeK.className = 'clip-meta-key'; sizeK.textContent = 'File size';
@@ -2988,13 +3458,11 @@ function buildClipCard(container, clipName, meta, props, allMarkers, srcRes, fil
   card.appendChild(body);
 
   // ── Searchable text (clip name + key metadata fields)
-  const searchFields = ['Scene','Shot','Take','Camera #','Lens Type','Focal Point (mm)','Roll Card #','Shoot Day'];
-  const searchStr = [clipName, ...searchFields.map(k => get(k))].join(' ').toLowerCase();
-  card.dataset.search = searchStr;
+  card.dataset.search = clipSearchText(clip);
 
   // ── Click → detail panel
   const cardIdx = container.querySelectorAll('.clip-card').length;
-  card.onclick = () => openClipDetail(clipName, meta, props, allMarkers, srcRes, 0, cardIdx);
+  card.onclick = () => openClipDetail(clipName, meta, props, reportStills(clipName), clip.source_resolution || null, null, cardIdx);
   card.style.cursor = 'pointer';
 
   container.appendChild(card);
@@ -3009,9 +3477,9 @@ function updateClipDetailImage() {
   const m = clipDetailMarkers[clipDetailIdx] || null;
   const previewSrc = _clipDetailPreviewSrc;
   _clipDetailPreviewSrc = null; // consume immediately
-  if (previewSrc || (m && m.exported_filename)) {
+  if (previewSrc || m) {
     const img = document.createElement('img');
-    img.src = previewSrc || imgUrl(m.exported_filename);
+    img.src = previewSrc || imgUrl(m.still);
     imgWrap.insertBefore(img, $('cdPrev'));
   } else {
     const ph = document.createElement('div');
@@ -3024,7 +3492,7 @@ function updateClipDetailImage() {
   $('cdNext').disabled = clipDetailIdx >= total - 1;
   $('cdCounter').textContent = total > 1 ? `${clipDetailIdx + 1} / ${total}` : '';
 
-  if (clipDetailClipName) saveThumbPref(clipDetailClipName, clipDetailIdx);
+  if (clipDetailClipName && m && m.still !== clipThumb(clipDetailClipName)) saveThumbPref(clipDetailClipName, m.still);
 
   // Update card thumbnail to match chosen still
   const cards = Array.from($('reportView').querySelectorAll('.clip-card'));
@@ -3032,8 +3500,7 @@ function updateClipDetailImage() {
   if (card) {
     const m = clipDetailMarkers[clipDetailIdx];
     const img = card.querySelector('.clip-card-thumb img');
-    if (img && m && m.exported_filename)
-      img.src = imgUrl(m.exported_filename);
+    if (img && m) img.src = imgUrl(m.still);
   }
 }
 
@@ -3042,7 +3509,7 @@ function openClipDetail(clipName, meta, props, allMarkers, srcRes, startIdx, car
   clipDetailMarkers  = allMarkers;
   clipDetailClipName = clipName;
   clipDetailCardIdx  = cardIdx ?? clipDetailCardIdx;
-  clipDetailIdx      = (startIdx != null && startIdx > 0) ? startIdx : getThumbPref(clipName);
+  clipDetailIdx      = startIdx != null ? startIdx : getThumbPref(clipName, allMarkers);
 
   // Active card: highlight + scroll to top of reportView
   const cards = Array.from($('reportView').querySelectorAll('.clip-card'));
@@ -3208,15 +3675,53 @@ function toggleInSel(name) {
   if (adding) s.push(name); else s.splice(i, 1);
   selections[activeSel] = s;
   lastRangeAnchor = { idx: allImages.indexOf(name), adding };
-  lastToggled = { name, adding };
-  queueSave(); renderGallery(); renderSelection();
-  lastToggled = null;
+  queueSave(); refreshGridSel({ name, adding }); renderSelection();
+}
+// Plain click in the grid. A double-click (fullscreen) starts with a single click: its second click
+// puts the selection, its order and the undo history back as they were.
+let _beforeGridClick = null;
+function gridClickToggle(name, clickCount) {
+  const prev = _beforeGridClick;
+  _beforeGridClick = null;
+  if (clickCount === 2 && prev?.name === name) {
+    selections[activeSel] = prev.sel; undoStack = prev.undo; redoStack = prev.redo;
+    queueSave(); refreshGridSel(); renderSelection();
+    return;
+  }
+  _beforeGridClick = { name, sel: [...curSel()], undo: [...undoStack], redo: [...redoStack] };
+  toggleInSel(name);
 }
 function removeFromSel(name) {
   const s = curSel(), i = s.indexOf(name);
   if (i !== -1) { pushHistory(); s.splice(i, 1); selections[activeSel] = s; }
   queueSave(); renderGallery(); renderSelection();
 }
+// Closed set: stills whose scene info contains an "S" can be purged from the active selection,
+// or left out of every export (exportSel) while the selection itself stays intact.
+let excludeClosedSet = false;
+function closedSetNames(list) { return list.filter(n => isSensitiveScene(getImageScene(n))); }
+function exportSel() {
+  const s = curSel();
+  return excludeClosedSet ? s.filter(n => !isSensitiveScene(getImageScene(n))) : s;
+}
+function removeClosedSetFromSel() {
+  const hit = new Set(closedSetNames(curSel()));
+  if (!hit.size) { alert('No closed set still in the active selection.'); return; }
+  if (!confirm(`Remove ${hit.size} closed set still${hit.size > 1 ? 's' : ''} from the selection "${activeSel}"?\n(You can undo with Cmd+Z.)`)) return;
+  pushHistory();
+  selections[activeSel] = curSel().filter(n => !hit.has(n));
+  queueSave(); renderGallery(); renderSelection();
+}
+function setExcludeClosedSet(on) {
+  excludeClosedSet = on;
+  updateClosedSetExportUI();
+}
+function updateClosedSetExportUI() {
+  const n = closedSetNames(curSel()).length;
+  $('excludeClosedSet').checked = excludeClosedSet;
+  $('excludeClosedSetCount').textContent = n ? `${n} in the active selection` : 'none in the active selection';
+}
+
 function clearSel() {
   pushHistory();
   selections[activeSel] = [];
@@ -3370,34 +3875,168 @@ let _mergeFolders    = [];  // all discovered folder rel paths
 let _mergeExcluded   = new Set();
 let _mergeImageOrder = {};  // { imagePath: originalIndex } for 'source' sort
 
-function parseStillNameUtil(filename) {
-  const base = filename.replace(/\.[^.]+$/, '');
-  const m = base.match(/([A-Z]\d+C\d+_\w+\.(?:mxf|mov))_(\d{2})_(\d{2})_(\d{2})_(\d{2})$/i);
-  if (!m) return null;
-  return { clipName: m[1], sourceTc: `${m[2]}:${m[3]}:${m[4]}:${m[5]}` };
+// ── Still ↔ clip linking ──
+// Single source of truth, driven by the files really on disk: the metadata may list markers whose still was
+// never exported, and the folder may hold stills whose marker is gone (JSON rewritten by a later partial export).
+//   exact link   : still → its marker (recorded file name, or clip name + source TC / timeline frame in the name)
+//   inexact link : only the clip is known (clip name in the file name) → metadata but no timecode
+function stillStem(p) {
+  return p.split('/').pop().replace(/\.(jpe?g|png|tiff?)$/i, '').normalize('NFC').toLowerCase();
 }
+function stillDir(p) { return p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : ''; }
 
 function getMarkerLookup() {
   if (_markerLookup !== null) return _markerLookup;
-  _markerLookup = { byFilename: {}, byClipSrcTc: {} };
-  if (clipsMetadata?.markers_metadata) {
-    Object.values(clipsMetadata.markers_metadata).forEach(m => {
-      if (m.exported_filename)
-        _markerLookup.byFilename[m.exported_filename] = m;
-      if (m.clip_name && m.source_tc)
-        _markerLookup.byClipSrcTc[`${m.clip_name}__${m.source_tc}`] = m;
-    });
+  const byImage = new Map(), byClip = new Map();   // image → link, clip_name → [{ still, marker }]
+  const colorsOf = new Map();                      // clip_name → marker colors
+  _markerLookup = { byImage, byClip, colorsOf };
+  if (!clipsMetadata) return _markerLookup;
+
+  const markers = Object.values(clipsMetadata.markers_metadata || {})
+    .sort((a, b) => (a.timeline_frame || 0) - (b.timeline_frame || 0));
+  const push = (map, k, v) => map.has(k) ? map.get(k).push(v) : map.set(k, [v]);
+  const claims = new Map(), markersOf = new Map(), clipInfo = new Map();
+  markers.forEach(m => {
+    if (m.exported_filename) push(claims, stillStem(m.exported_filename), m);
+    push(markersOf, m.clip_name, m);
+    if (!clipInfo.has(m.clip_name)) clipInfo.set(m.clip_name, m);
+  });
+  (clipsMetadata.clips || []).forEach(c => { if (!clipInfo.has(c.clip_name)) clipInfo.set(c.clip_name, c); });
+
+  // Clip names as they appear in file names (illegal characters replaced, like the Resolve script does)
+  const clean = n => n.normalize('NFC').toLowerCase().replace(/[\\/:*?"<>|]/g, '_').replace(/_{2,}/g, '_');
+  const keys = new Map();
+  for (const name of clipInfo.keys()) {
+    if (!name) continue;
+    const full = clean(name), bare = full.replace(/\.[^.]+$/, '');
+    keys.set(full, name);
+    if (bare.length >= 6 && !keys.has(bare)) keys.set(bare, name);   // too short = random matches
   }
+  const keyList = [...keys.keys()].sort((a, b) => b.length - a.length);
+  const isWord = ch => !!ch && /[\p{L}\p{N}]/u.test(ch);
+  const clipInName = stem => {
+    for (const k of keyList) {
+      const i = stem.indexOf(k);
+      if (i >= 0 && !isWord(stem[i - 1]) && !isWord(stem[i + k.length]))
+        return { name: keys.get(k), rest: stem.slice(0, i) + ' ' + stem.slice(i + k.length) };
+    }
+    return null;
+  };
+  // Markers that recorded this file name: same folder first, then the closest parent, then anywhere if unambiguous
+  const claimsFor = (stem, dir) => {
+    const all = claims.get(stem) || [];
+    for (let d = dir; ; d = stillDir(d)) {
+      const here = all.filter(m => (m.still_dir ?? '') === d);
+      if (here.length) return here;
+      if (!d) break;
+    }
+    return new Set(all.map(m => m.still_dir ?? '')).size === 1 ? all : [];
+  };
+  const inexact = (name, color) => {
+    const c = clipInfo.get(name);
+    return { clip_name: name, metadata: c.metadata, clip_properties: c.clip_properties, marker_color: color, inexact: true };
+  };
+
+  const images = [...new Set([...(clipsMetadata.stills || []), ...allImagesBase])].sort(_natCmp);
+  const inDir = new Map();
+  images.forEach(p => push(inDir, stillDir(p) + '/' + stillStem(p), p));
+
+  images.forEach(p => {
+    const stem = stillStem(p), dir = stillDir(p);
+    // The same marker can sit in two JSONs (timeline exported again under another name): keep the last one
+    const owners = [...new Map(claimsFor(stem, dir).map(m =>
+      [m.source_tc ? `${m.clip_name}__${m.source_tc}` : m, m])).values()];
+    if (owners.length === 1) { byImage.set(p, owners[0]); return; }
+    if (owners.length > 1) {
+      // "Skip grab" gives every marker of a clip the same name, while the files are name, name_1, name_2…
+      // The order is only reliable when there are as many files as markers.
+      if (byImage.has(p)) return;
+      const files = [p];
+      for (let i = 1; inDir.has(`${dir}/${stem}_${i}`); i++) files.push(inDir.get(`${dir}/${stem}_${i}`)[0]);
+      if (files.length === owners.length) files.forEach((f, i) => byImage.set(f, owners[i]));
+      else byImage.set(p, inexact(owners[0].clip_name,
+        owners.every(m => m.marker_color === owners[0].marker_color) ? owners[0].marker_color : ''));
+      return;
+    }
+    if (byImage.has(p)) return;
+    const hit = clipInName(stem);
+    if (!hit) return;
+    const own = markersOf.get(hit.name) || [];
+    const tc = hit.rest.match(/(?<!\d)(\d{2})[_:;.-](\d{2})[_:;.-](\d{2})[_:;.-](\d{2})(?!\d)/);
+    const frame = hit.rest.match(/(\d{3,})\s*$/);
+    const marker =
+      (tc && own.find(m => String(m.source_tc || '').replace(/;/g, ':') === tc.slice(1).join(':'))) ||
+      (frame && own.find(m => m.timeline_frame === +frame[1]));
+    byImage.set(p, marker || inexact(hit.name));
+  });
+
+  markersOf.forEach((list, name) => colorsOf.set(name, sortColors(list.map(m => m.marker_color || ''))));
+  byImage.forEach((m, still) => push(byClip, m.clip_name, { still, marker: m.inexact ? null : m }));
+  byClip.forEach(list => list.sort((a, b) =>
+    (a.marker?.timeline_frame ?? Infinity) - (b.marker?.timeline_frame ?? Infinity) || _natCmp(a.still, b.still)));
   return _markerLookup;
 }
 
+// Marker of a still (or its clip's metadata, without timecode, when only the clip is known), or null.
 function findMarkerForImage(filepath) {
-  const base = filepath.includes('/') ? filepath.split('/').pop() : filepath;
-  const lu = getMarkerLookup();
-  if (lu.byFilename[base]) return lu.byFilename[base];
-  const parsed = parseStillNameUtil(base);
-  if (!parsed) return null;
-  return lu.byClipSrcTc[`${parsed.clipName}__${parsed.sourceTc}`] ?? null;
+  return getMarkerLookup().byImage.get(filepath) ?? null;
+}
+// Stills of a clip that exist on disk, in timeline order: [{ still, marker|null }]
+function clipStills(clipName) {
+  return getMarkerLookup().byClip.get(clipName) || [];
+}
+
+// ── Marker colors (marker_color, written by the Resolve script; '' = unknown or no marker) ──
+const MARKER_COLORS = { Blue: '#2f7fe0', Cyan: '#00cfe0', Green: '#1fae3a', Yellow: '#f0dc1e', Red: '#e0261c', Pink: '#ff45c8',
+  Purple: '#9a1ff0', Fuchsia: '#c0308a', Rose: '#ffa3b9', Lavender: '#a494c8', Sky: '#92e2fd', Mint: '#72db00',
+  Lemon: '#dce95a', Sand: '#c4915e', Cocoa: '#6e5143', Cream: '#f5ebe1' };   // Resolve's own order
+const markerColorLabel = c => c || 'No color';
+
+function sortColors(colors) {
+  const order = Object.keys(MARKER_COLORS), rank = c => !c ? 99 : order.includes(c) ? order.indexOf(c) : 98;
+  return [...new Set(colors)].sort((a, b) => rank(a) - rank(b) || _natCmp(a, b));
+}
+const stillColor = p => findMarkerForImage(p)?.marker_color || '';
+const clipColors = clipName => getMarkerLookup().colorsOf.get(clipName) || [''];
+// Stills of a clip in the report: only those of the filtered colors.
+function reportStills(clipName) {
+  const colors = reportFilter.colors, stills = clipStills(clipName);
+  return colors.size ? stills.filter(e => colors.has(stillColor(e.still))) : stills;
+}
+function colorDot(color) {
+  const dot = document.createElement('span');
+  dot.className = 'color-dot' + (color ? '' : ' none');
+  if (color) dot.style.background = MARKER_COLORS[color] || '#888';
+  dot.title = color ? `${color} marker` : 'No marker color';
+  return dot;
+}
+// Toggle dots, one per color (name and count in the tooltip). items: one list of colors per still / clip.
+// Colors gone from the folder leave the active set. Hidden when no color is known.
+function renderColorChips(el, items, active, onChange) {
+  const count = new Map();
+  items.forEach(colors => colors.forEach(c => count.set(c, (count.get(c) || 0) + 1)));
+  const colors = sortColors([...count.keys()]);
+  const show = colors.some(Boolean);
+  [...active].forEach(c => { if (!show || !count.has(c)) active.delete(c); });
+  el.classList.toggle('active', show);
+  el.replaceChildren(...(show ? colors : []).map(c => {
+    const chip = document.createElement('button');
+    chip.className = 'color-chip' + (active.has(c) ? ' active' : '');
+    const label = `${markerColorLabel(c)} ${count.get(c)}`;
+    chip.title = `${label} — click to filter, several colors can be combined`;
+    chip.setAttribute('aria-label', label);
+    chip.setAttribute('aria-pressed', active.has(c));
+    const dot = colorDot(c);
+    dot.removeAttribute('title');   // the chip has its own
+    chip.append(dot);
+    chip.onclick = () => { if (!active.delete(c)) active.add(c); onChange(); };
+    return chip;
+  }));
+}
+
+const galleryColors = new Set();   // colors shown in the gallery; empty = all
+function syncGalleryColors() {
+  renderColorChips($('galleryColors'), allImagesBase.map(p => [stillColor(p)]), galleryColors, applySortToImages);
 }
 
 // Scene label without whitespace, zero-width / control characters (stray chars would break sorting & grouping).
@@ -3480,7 +4119,20 @@ function _sceneCmp(a, b) {
 
 function setAmericanSlating(on) {
   americanSlating = on;
+  $('closedSet').disabled = !on;
+  $('closedSetLabel').classList.toggle('disabled', !on);
+  if (!on && closedSet) { closedSet = false; $('closedSet').checked = false; $('removeClosedSetBtn').style.display = 'none'; }
   if (sortMode === 'scene' || sortMode === 'scene-source') applySortToImages();
+  else renderGallery();   // closed-set marks depend on the slating state
+}
+
+// Sensitive still: its scene info contains an "S" (e.g. 62S, V62S).
+function isSensitiveScene(scene) { return /S/i.test(scene); }
+
+function setClosedSet(on) {
+  closedSet = on;
+  $('removeClosedSetBtn').style.display = on ? '' : 'none';
+  renderGallery();
 }
 
 function updateSortUI() {
@@ -3496,10 +4148,11 @@ async function applySortToImages() {
     const res = await api('/api/file-dates');
     fileDates = res.dates || {};
   }
-  const base = [...allImagesBase];
+  syncGalleryColors();
+  const base = galleryColors.size ? allImagesBase.filter(p => galleryColors.has(stillColor(p))) : [...allImagesBase];
   const fname = p => p.includes('/') ? p.split('/').pop() : p;
   if (sortMode === 'none') {
-    allImages = [...allImagesBase];
+    allImages = base;
   } else if (sortMode === 'alpha') {
     allImages = base.sort((a, b) => _natCmp(fname(a), fname(b)));
   } else if (sortMode === 'scene') {
@@ -3529,7 +4182,7 @@ async function enterMergeMode() {
   const res = await api('/api/aggregate-selections');
   if (res.error) { alert(res.error); return; }
   if (!res.images?.length) { alert('No selections found in subfolders.'); return; }
-  _preMergeImageCount = allImages.length; // capture before overwriting
+  _preMergeImageCount = allImagesBase.length; // capture before overwriting
   mergeMode = true;
   _mergeAllImages = [...res.images];
   _mergeFolderMap = res.image_folder || {};
@@ -3561,7 +4214,7 @@ function exitMergeMode() {
     _mergeImageOrder = {};
     updateMergeUI();
     updateSortUI();
-    renderGallery();
+    applySortToImages();
   });
 }
 
@@ -3632,7 +4285,8 @@ function applyMergeFilter() {
 // ─── Gallery ───────────────────────────────────────────────────────────────
 function renderGallery() {
   const grid = $('imageGrid');
-  $('galleryTitle').textContent = mergeMode ? `Merge (${allImages.length})` : `Images (${allImages.length})`;
+  const shownCount = galleryColors.size ? `${allImages.length} / ${allImagesBase.length}` : allImages.length;
+  $('galleryTitle').textContent = `${mergeMode ? 'Merge' : 'Images'} (${shownCount})`;
   grid.innerHTML = '';
 
   const liveCropOn = $('liveCrop').checked;
@@ -3640,27 +4294,23 @@ function renderGallery() {
   const liveBg     = liveCropOn ? getLiveBgColor() : null;
 
   // sync select-all button state
-  const allSelected = allImages.length > 0 && allImages.every(n => isInSel(n));
-  const btn = $('selectAllBtn');
-  btn.textContent = allSelected ? 'Deselect all' : 'Select all';
+  updateSelectAllBtn();
   $('invertGalSelBtn').disabled = allImages.length === 0;
 
   { const present = new Set(allImages); for (const n of gridMulti) if (!present.has(n)) gridMulti.delete(n); }
   updateMultiUI();
 
   if (!allImages.length) {
+    if (galleryColors.size) return;
     grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><p>No images found<br>(jpg, png, tif)</p></div>';
     return;
   }
 
   allImages.forEach((name, i) => {
-    const inSel = isInSel(name);
-    const pos   = curSel().indexOf(name);
     const wrap = document.createElement('div');
-    let wrapCls = 'thumb-wrap' + (inSel ? ' in-sel' : '');
-    if (lastToggled && lastToggled.name === name)
-      wrapCls += lastToggled.adding ? ' gal-flash-add' : ' gal-flash-remove';
+    let wrapCls = 'thumb-wrap';
     if (gridMulti.has(name)) wrapCls += ' multi';
+    if (mergeMode && americanSlating && closedSet && isSensitiveScene(getImageScene(name))) wrapCls += ' sensitive';
     wrap.className = wrapCls;
     wrap.dataset.name = name;
     wrap.draggable = true;
@@ -3670,16 +4320,14 @@ function renderGallery() {
       e.dataTransfer.effectAllowed = 'copy';
     });
     wrap.addEventListener('contextmenu', e => openThumbContextMenu(e, name));
-    // click = amber multi-mark · Shift+click = amber range · Cmd/Ctrl+click = toggle in selection · double-click = fullscreen
+    // click = toggle in selection · Cmd/Ctrl+click = amber multi-mark · Shift+click = amber range · double-click = fullscreen
     wrap.onclick = e => {
-      if (e.metaKey || e.ctrlKey) {
-        gridAnchor = gridCursor = i;
-        toggleInSel(name);
-        return;
-      }
       if (e.shiftKey && gridAnchor !== null) { gridSelectRange(gridAnchor, i, true); return; }   // adds to the existing marks
-      if (gridMulti.has(name)) gridMulti.delete(name); else gridMulti.add(name);
-      gridAnchor = gridCursor = i; refreshGridMulti();
+      gridAnchor = gridCursor = i;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) {
+        if (gridMulti.has(name)) gridMulti.delete(name); else gridMulti.add(name);
+        refreshGridMulti();
+      } else gridClickToggle(name, e.detail);
     };
     wrap.ondblclick = e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) openLightbox(allImages, i); };
 
@@ -3708,27 +4356,43 @@ function renderGallery() {
     if (name.includes('/')) fname.title = name;
     wrap.appendChild(fname);
 
+    const color = stillColor(name);
+    if (color) wrap.appendChild(colorDot(color));
+
     // Zoom button (Shift+click shortcut reminder)
     const zb = document.createElement('button');
     zb.className = 'thumb-zoom'; zb.innerHTML = '⤢'; zb.title = 'View large (double-click)';
     zb.onclick = e => { e.stopPropagation(); openLightbox(allImages, i); };
     wrap.appendChild(zb);
 
-    // Selection badge (position)
-    if (inSel) {
-      const badge = document.createElement('div');
-      badge.className = 'sel-badge'; badge.textContent = pos + 1;
-      wrap.appendChild(badge);
-
-      // Hover marker showing selection number large & centered
-      const marker = document.createElement('div');
-      marker.className = 'thumb-sel-marker';
-      marker.textContent = pos + 1;
-      wrap.appendChild(marker);
-    }
-
+    setThumbSel(wrap, curSel().indexOf(name));
     grid.appendChild(wrap);
   });
+}
+// Selection state of one thumbnail: border, position badge, large number on hover. pos = -1: not selected.
+function setThumbSel(wrap, pos) {
+  wrap.classList.toggle('in-sel', pos !== -1);
+  wrap.querySelectorAll('.sel-badge, .thumb-sel-marker').forEach(el => el.remove());
+  if (pos === -1) return;
+  ['sel-badge', 'thumb-sel-marker'].forEach(cls => {
+    const el = document.createElement('div');
+    el.className = cls; el.textContent = pos + 1;
+    wrap.appendChild(el);
+  });
+}
+// Selection changed, images did not: update the thumbnails in place (no reload, no flicker).
+function refreshGridSel(toggled = null) {
+  const pos = new Map(curSel().map((n, i) => [n, i]));
+  $('imageGrid').querySelectorAll('.thumb-wrap').forEach(w => {
+    setThumbSel(w, pos.get(w.dataset.name) ?? -1);
+    w.classList.remove('gal-flash-add', 'gal-flash-remove');
+    if (toggled?.name === w.dataset.name) w.classList.add(toggled.adding ? 'gal-flash-add' : 'gal-flash-remove');
+  });
+  updateSelectAllBtn();
+}
+function updateSelectAllBtn() {
+  const s = new Set(curSel());
+  $('selectAllBtn').textContent = allImages.length > 0 && allImages.every(n => s.has(n)) ? 'Deselect all' : 'Select all';
 }
 
 // ─── Grid: multi-select, zoom, drag & drop ────────────────────────────────
@@ -3736,7 +4400,7 @@ const GRID_DND_TYPE = 'application/x-stills-images';
 
 function updateMultiUI() {
   const b = $('multiAddBtn');
-  b.style.display = gridMulti.size ? '' : 'none';
+  b.style.visibility = gridMulti.size ? '' : 'hidden';   // keeps its room: the grid must not move between the clicks of a double-click
   b.textContent = `Add ${gridMulti.size} to selection`;
 }
 // Class-only refresh: avoids rebuilding every thumbnail on each Shift+arrow.
@@ -4109,7 +4773,7 @@ function updateLb() {
 
 // ─── PDF export ─────────────────────────────────────────────────────────────
 async function exportPDF() {
-  const sel = curSel(); if (!sel.length) return;
+  const sel = exportSel(); if (!sel.length) return;
   const btn = $('exportBtn');
   btn.textContent = '⏳ Exporting…'; btn.disabled = true;
   try {
@@ -4148,7 +4812,7 @@ async function exportPDF() {
       const addCSPage = c => { pdf.addPage([CSW, CSH], orient); pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, CSW, CSH); };
 
       if ($('csSortScene').checked && clipsMetadata?.clips?.length) {
-        const sel = curSel();
+        const sel = exportSel();
         const groups = csGetSceneGroups(sel);
         const imgMap = new Map();
         for (const f of sel) imgMap.set(f, await loadImgForExport(imgUrl(f)));
@@ -4183,7 +4847,7 @@ async function exportPDF() {
     alert('PDF export error: ' + e.message);
   } finally {
     btn.textContent = 'Export PDF';
-    btn.disabled = curSel().length === 0;
+    btn.disabled = exportSel().length === 0;
   }
 }
 
@@ -4194,7 +4858,7 @@ function pathFromImgUrl(url) {
   const marker = '/api/image/';
   const i = url.indexOf(marker);
   if (i === -1) return '';
-  return url.slice(i + marker.length).split('/').map(decodeURIComponent).join('/');
+  return url.slice(i + marker.length).split('?')[0].split('/').map(decodeURIComponent).join('/');
 }
 
 function loadImgEl(url) {
@@ -4230,7 +4894,7 @@ function updateIndivUI() {
   $('indivCustomWRow').style.display   = $('indivResolution').value === 'custom' ? '' : 'none';
 }
 async function exportIndivStills() {
-  const sel = curSel(); if (!sel.length) return;
+  const sel = exportSel(); if (!sel.length) return;
 
   const exportPath = getExportPath('indivStills');
   if (!exportPath) {
@@ -4291,7 +4955,7 @@ async function exportIndivStills() {
     }
   } catch(e) { alert('Export Stills error: ' + e.message); }
   finally {
-    btn.textContent = 'Export Stills'; btn.disabled = curSel().length === 0;
+    btn.textContent = 'Export Stills'; btn.disabled = exportSel().length === 0;
     setTimeout(() => { pw.style.display = 'none'; pl.style.display = 'none'; pf.style.width = '0%'; }, 1200);
   }
 }
@@ -4303,6 +4967,8 @@ let wmPreviewTimer = null;
 // wmBatch = { text, tag } while a batch entry is being exported: forces the
 // watermark on with that text and appends `_tag` to every output filename.
 let wmBatch = null;
+let wmSuppress = false;   // true while building a PDF for a recipient without watermark
+let mailCapture = null;   // array while a PDF is built for e-mail: pdfSave() stores instead of saving
 function wmName(fn) {
   if (!wmBatch) return fn;
   const i = fn.lastIndexOf('.');
@@ -4456,7 +5122,7 @@ function clearLogo() {
 }
 
 function switchSettingsTab(tab) {
-  const map = { wm:['setTabWm','setPaneWm'], prod:['setTabProd','setPaneProd'], paths:['setTabPaths','setPanePaths'], live:['setTabLive','setPaneLive'] };
+  const map = { wm:['setTabWm','setPaneWm'], prod:['setTabProd','setPaneProd'], paths:['setTabPaths','setPanePaths'], live:['setTabLive','setPaneLive'], email:['setTabEmail','setPaneEmail'], recipients:['setTabRecipients','setPaneRecipients'] };
   Object.entries(map).forEach(([t,[tabId,paneId]]) => {
     $(tabId).classList.toggle('active', t === tab);
     $(paneId).style.display = t === tab ? 'flex' : 'none';
@@ -4466,17 +5132,243 @@ function switchSettingsTab(tab) {
 
 function openSettings() {
   const tab = localStorage.getItem('stills-last-settings-tab') || 'prod';
+  if (tab === 'email') return openMail();
+  if (tab === 'recipients') return openRecipients();
   switchSettingsTab(tab);
   $('wmModal').classList.add('open');
   if (tab === 'wm') renderWmPreview();
 }
 
-// ─── Export modal (list → single-export detail, no tabs) ──────────────────
-const EXPORT_PANES = { pdf:'setPanePdf', indiv:'setPaneIndiv', cs:'setPaneCS', palette:'setPanePalette', print:'setPanePrint', edl:'setPaneEdl' };
-const EXPORT_TITLES = { pdf:'Export PDF', indiv:'Export Stills', cs:'Contact Sheet', palette:'Color Palette', print:'Print', edl:'EDL Marker' };
-const EXPORT_SIZES  = { pdf:'exp-sm', indiv:'exp-md', cs:'exp-lg', palette:'exp-lg', print:'exp-lg', edl:'exp-sm' };
+// ─── Email: Gmail connection (Settings › Email), recipients (Settings › Recipients), sending (Export) ───
+let mailState = { libs: false, has_client_secret: false, connected: false, email: '' };
+let rcpList = [];            // [{ name, email, enabled, watermark, closedSet }]
+let mailStop = false, mailBusy = false;
+const MAIL_DEF = { subject: 'Stills — {project}', body: 'Hello {name},\n\nPlease find the stills attached.\n\nBest regards', pause: 2, maxMb: 20 };
+const emailOk = e => /^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/.test(e);
 
-function openExpList() { $('expListModal').classList.add('open'); }
+function loadMailDefaults() {
+  let d; try { d = JSON.parse(localStorage.getItem('stills-mail-defaults') || '{}'); } catch { d = {}; }
+  return { ...MAIL_DEF, ...d };
+}
+function saveMailDefaults() {
+  localStorage.setItem('stills-mail-defaults', JSON.stringify({
+    subject: $('mailDefSubject').value, body: $('mailDefBody').value,
+    pause: parseFloat($('mailDefPause').value) || 0, maxMb: Math.min(24, Math.max(1, parseFloat($('mailDefMaxMb').value) || MAIL_DEF.maxMb)),
+  }));
+}
+function mailFill(tpl, name) {
+  const proj = (loadProdData().project || '').trim();
+  return String(tpl).replace(/\{name\}/g, name || '').replace(/\{project\}/g, proj);
+}
+
+async function refreshMailStatus() {
+  try { mailState = await api('/api/mail/status'); } catch { return; }
+  updateMailUI();
+}
+function updateMailUI() {
+  const st = $('mailStatusLine'); if (!st) return;
+  let txt, cls = '';
+  if (!mailState.libs) { txt = 'Google libraries are missing. Run: pip install -r requirements.txt, then restart the server.'; cls = 'err'; }
+  else if (mailState.connected) { txt = `Connected as ${mailState.email} — mails are sent from this Gmail account.`; cls = 'ok'; }
+  else if (!mailState.has_client_secret) { txt = 'Not connected. Step 1: import your client_secret.json (see the setup steps below).'; }
+  else { txt = 'client_secret.json imported. Click "Connect Gmail" and accept in your browser.'; }
+  st.textContent = txt; st.className = 'mail-status ' + cls;
+  $('mailConnectBtn').disabled = !mailState.libs || !mailState.has_client_secret;
+  $('mailDisconnectBtn').disabled = !mailState.connected;
+  $('mailTestSimpleBtn').disabled = !mailState.connected;
+  $('mailBanner').style.display = mailState.connected ? 'none' : '';
+  $('mailSendBtn').disabled = !mailState.connected || mailBusy;
+  $('mailTestBtn').disabled = !mailState.connected || mailBusy;
+}
+
+function openMail() {
+  switchSettingsTab('email'); $('wmModal').classList.add('open');
+  const d = loadMailDefaults();
+  $('mailDefSubject').value = d.subject; $('mailDefBody').value = d.body; $('mailDefPause').value = d.pause; $('mailDefMaxMb').value = d.maxMb;
+  refreshMailStatus();
+}
+['mailDefSubject','mailDefBody','mailDefPause','mailDefMaxMb'].forEach(id => $(id).addEventListener('input', saveMailDefaults));
+$('mailCfgDone').onclick = closeWm;
+$('mailImportSecret').onclick = () => $('mailSecretFile').click();
+$('mailSecretFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const res = await apiPost('/api/mail/client-secret', JSON.parse(await f.text()));
+    if (res.error) throw new Error(res.error);
+  } catch (err) { alert('Import failed: ' + err.message); }
+  refreshMailStatus();
+};
+$('mailConnectBtn').onclick = async () => {
+  $('mailStatusLine').textContent = 'Waiting for your consent in the browser window opened by Google…';
+  $('mailConnectBtn').disabled = true;
+  try {
+    const res = await apiPost('/api/mail/auth', {});
+    if (res.error) throw new Error(res.error);
+  } catch (err) { alert(err.message); }
+  refreshMailStatus();
+};
+$('mailDisconnectBtn').onclick = async () => {
+  if (!confirm('Disconnect Gmail? (You will have to accept again to reconnect.)')) return;
+  await apiPost('/api/mail/disconnect', {}); refreshMailStatus();
+};
+$('mailTestSimpleBtn').onclick = async () => {
+  if (!confirm(`Send a short test mail to ${mailState.email}?`)) return;
+  const res = await apiPost('/api/mail/send', { to: mailState.email, name: '', subject: 'Stills Manager — test', body: 'Gmail connection works.' });
+  alert(res.error ? 'Failed: ' + res.error : 'Test mail sent to ' + mailState.email);
+};
+
+// ── Recipients
+let rcpTimer = null;
+async function loadRecipients() {
+  try { const d = await api('/api/mail/recipients'); rcpList = Array.isArray(d.recipients) ? d.recipients : []; } catch { rcpList = []; }
+  renderRecipients();
+}
+function renderRecipients() {
+  const g = $('rcpGrid'); g.innerHTML = '';
+  ['', 'Name', 'Email', 'WM', 'Closed set', ''].forEach(h => { const d = document.createElement('div'); d.className = 'rcp-h'; d.textContent = h; g.appendChild(d); });
+  const mk = (type, val, ph, on) => { const i = document.createElement('input'); i.type = type; if (type === 'checkbox') i.checked = !!val; else { i.value = val; i.placeholder = ph; } i.addEventListener(type === 'checkbox' ? 'change' : 'input', on); return i; };
+  rcpList.forEach((r, idx) => {
+    const email = mk('text', r.email, 'name@example.com', e => { r.email = e.target.value.trim(); e.target.classList.toggle('bad', !!r.email && !emailOk(r.email)); queueRecipientsSave(); });
+    email.classList.toggle('bad', !!r.email && !emailOk(r.email));
+    const del = document.createElement('button'); del.className = 'btn-ghost'; del.textContent = '✕'; del.title = 'Remove';
+    del.onclick = () => { rcpList.splice(idx, 1); renderRecipients(); queueRecipientsSave(); };
+    g.append(mk('checkbox', r.enabled, '', e => { r.enabled = e.target.checked; queueRecipientsSave(); }),
+             mk('text', r.name, 'Name (shown in the watermark)', e => { r.name = e.target.value; queueRecipientsSave(); }),
+             email,
+             mk('checkbox', r.watermark, '', e => { r.watermark = e.target.checked; queueRecipientsSave(); }),
+             mk('checkbox', r.closedSet, '', e => { r.closedSet = e.target.checked; queueRecipientsSave(); }),
+             del);
+  });
+  if (!rcpList.length) { const d = document.createElement('div'); d.style.cssText = 'grid-column:1/-1;color:#666;font-size:12px'; d.textContent = 'No recipient yet.'; g.appendChild(d); }
+}
+function queueRecipientsSave() { clearTimeout(rcpTimer); rcpTimer = setTimeout(saveRecipients, 400); }
+async function saveRecipients() {
+  const st = $('rcpStatus');
+  try {
+    const res = await apiPost('/api/mail/recipients', { recipients: rcpList });
+    if (res.error) throw new Error(res.error);
+    st.textContent = 'Saved.'; st.className = 'mail-status ok';
+  } catch (e) { st.textContent = 'Not saved: ' + e.message; st.className = 'mail-status err'; }
+}
+function openRecipients() { switchSettingsTab('recipients'); $('wmModal').classList.add('open'); loadRecipients(); }
+$('rcpAdd').onclick = () => { rcpList.push({ name: '', email: '', enabled: true, watermark: true, closedSet: false }); renderRecipients(); queueRecipientsSave(); };
+$('rcpDone').onclick = closeWm;
+$('rcpExport').onclick = () => downloadText(JSON.stringify({ recipients: rcpList }, null, 2), 'stills-recipients.json', 'application/json');
+$('rcpImport').onclick = () => $('rcpFile').click();
+$('rcpFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    const arr = Array.isArray(j) ? j : j.recipients;
+    if (!Array.isArray(arr)) throw new Error('expected {"recipients": [...]}');
+    const list = arr.map(r => ({ name: String(r.name || '').trim(), email: String(r.email || '').trim(),
+      enabled: r.enabled !== false, watermark: r.watermark !== false, closedSet: !!r.closedSet }));
+    const bad = list.find(r => r.email && !emailOk(r.email));
+    if (bad) throw new Error('invalid address: ' + bad.email);
+    if (rcpList.length && !confirm(`Replace the current list (${rcpList.length}) with the ${list.length} imported recipient(s)?`)) return;
+    rcpList = list; renderRecipients(); await saveRecipients();
+  } catch (err) { alert('Import failed: ' + err.message); }
+};
+
+// ── Sending (Export › Send by Email)
+async function initMailPane() {
+  const d = loadMailDefaults();
+  if (!$('mailSubject').value) $('mailSubject').value = d.subject;
+  if (!$('mailBody').value) $('mailBody').value = d.body;
+  $('mailProgress').textContent = ''; $('mailProgress').className = 'mail-status';
+  await Promise.all([refreshMailStatus(), loadRecipients()]);
+  renderMailPick();
+}
+function mailPickable() { return rcpList.filter(r => r.enabled && r.email && emailOk(r.email)); }
+function renderMailPick() {
+  const box = $('mailRcpPick'); box.innerHTML = '';
+  const list = mailPickable();
+  if (!list.length) { box.textContent = 'No active recipient with a valid address — add some in Settings → Recipients.'; box.style.color = '#777'; return; }
+  list.forEach(r => {
+    const l = document.createElement('label'); l.dataset.email = r.email;
+    const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true; c.style.accentColor = '#006D78';
+    const t = document.createElement('span'); t.textContent = `${r.name || '(no name)'} <${r.email}>`;
+    const g = document.createElement('span'); g.className = 'tags'; g.textContent = `${r.watermark ? 'WM' : 'no WM'} · ${r.closedSet ? 'closed set' : 'no closed set'}`;
+    l.append(c, t, g); box.appendChild(l);
+  });
+}
+$('mailPickAll').onclick  = () => $('mailRcpPick').querySelectorAll('input').forEach(c => c.checked = true);
+$('mailPickNone').onclick = () => $('mailRcpPick').querySelectorAll('input').forEach(c => c.checked = false);
+$('mailStopBtn').onclick  = () => { mailStop = true; $('mailProgress').textContent = 'Stopping after the current mail…'; };
+
+function mailSetBusy(b) {
+  mailBusy = b;
+  $('mailStopBtn').style.display = b ? '' : 'none';
+  $('mailSendBtn').disabled = b || !mailState.connected;
+  $('mailTestBtn').disabled = b || !mailState.connected;
+}
+
+// Builds the PDF(s) for ONE recipient with their own watermark / closed-set rules, using the normal export code.
+async function buildMailPdfs(r, type) {
+  const prev = { ex: excludeClosedSet, wb: wmBatch, ws: wmSuppress };
+  excludeClosedSet = !r.closedSet;
+  wmSuppress = !r.watermark;
+  wmBatch = r.watermark ? { text: r.name || r.email, tag: (r.name || r.email.split('@')[0]).replace(/[\/\\:*?"<>|]/g, '').trim().replace(/\s+/g, '_') || 'wm' } : null;
+  mailCapture = [];
+  try {
+    if (type === 'cs') await exportCS('pdf'); else if (type === 'print') await exportPrint('pdf'); else await exportPDF();
+    return mailCapture;
+  } finally { mailCapture = null; excludeClosedSet = prev.ex; wmBatch = prev.wb; wmSuppress = prev.ws; }
+}
+
+async function runMailSend(recipients, isTest) {
+  if (mailBusy) return;
+  const prog = $('mailProgress'); prog.className = 'mail-status';
+  const sel = curSel();
+  if (!sel.length) { alert('The active selection is empty.'); return; }
+  if (!recipients.length) { alert('No recipient selected.'); return; }
+  const type = $('mailPdfType').value;
+  const subjTpl = $('mailSubject').value, bodyTpl = $('mailBody').value;
+  if (!subjTpl.trim()) { alert('The subject is empty.'); return; }
+  const maxBytes = loadMailDefaults().maxMb * 1024 * 1024;
+  const nFor = r => r.closedSet ? sel.length : sel.length - closedSetNames(sel).length;
+  const lines = recipients.map(r => `• ${r.name || '(no name)'} <${r.email}> — ${nFor(r)} still(s), ${r.watermark ? 'watermark' : 'no watermark'}, ${r.closedSet ? 'WITH closed set' : 'closed set removed'}`);
+  if (!confirm(`${isTest ? 'TEST — send to yourself only' : 'Send now from ' + mailState.email}\n\nSelection "${activeSel}" (${sel.length} stills), PDF type: ${$('mailPdfType').selectedOptions[0].text}\n\n${lines.join('\n')}\n\nThis cannot be undone.`)) return;
+  mailStop = false; mailSetBusy(true);
+  const pause = (loadMailDefaults().pause || 0) * 1000;
+  const report = []; let sent = 0;
+  try {
+    for (let i = 0; i < recipients.length; i++) {
+      if (mailStop) { report.push('Stopped.'); break; }
+      const r = recipients[i], who = `${r.name || r.email}`;
+      prog.textContent = `(${i + 1}/${recipients.length}) Building PDF for ${who}…`;
+      try {
+        if (nFor(r) === 0) throw new Error('no still left after closed-set removal');
+        const files = await buildMailPdfs(r, type);
+        if (!files || !files.length) throw new Error('no PDF was produced');
+        const size = files.reduce((n, f) => n + f.data.length * 0.75, 0);
+        if (size > maxBytes) throw new Error(`PDF too large (${(size / 1048576).toFixed(1)} MB > ${(maxBytes / 1048576).toFixed(0)} MB)`);
+        prog.textContent = `(${i + 1}/${recipients.length}) Sending to ${who}…`;
+        const res = await apiPost('/api/mail/send', { to: r.email, name: r.name,
+          subject: (isTest ? '[TEST] ' : '') + mailFill(subjTpl, r.name), body: mailFill(bodyTpl, r.name), attachments: files });
+        if (res.error) throw new Error(res.error);
+        sent++; report.push(`✓ ${who}`);
+      } catch (e) { report.push(`✗ ${who}: ${e.message}`); }
+      if (i < recipients.length - 1 && !mailStop && pause) await new Promise(res => setTimeout(res, pause));
+    }
+  } finally {
+    mailSetBusy(false);
+    prog.textContent = `${sent}/${recipients.length} sent.\n` + report.join('\n');
+    prog.style.whiteSpace = 'pre-wrap'; prog.className = 'mail-status ' + (sent === recipients.length ? 'ok' : 'err');
+  }
+}
+$('mailTestBtn').onclick = () => runMailSend([{ name: 'TEST', email: mailState.email, enabled: true, watermark: true, closedSet: false }], true);
+$('mailSendBtn').onclick = () => {
+  const emails = new Set([...$('mailRcpPick').querySelectorAll('label')].filter(l => l.querySelector('input').checked).map(l => l.dataset.email));
+  runMailSend(mailPickable().filter(r => emails.has(r.email)), false);
+};
+
+// ─── Export modal (list → single-export detail, no tabs) ──────────────────
+const EXPORT_PANES = { pdf:'setPanePdf', indiv:'setPaneIndiv', cs:'setPaneCS', palette:'setPanePalette', print:'setPanePrint', edl:'setPaneEdl', mail:'setPaneMail' };
+const EXPORT_TITLES = { pdf:'Export PDF', indiv:'Export Stills', cs:'Contact Sheet', palette:'Color Palette', print:'Print', edl:'EDL Marker', mail:'Send by Email' };
+const EXPORT_SIZES  = { pdf:'exp-sm', indiv:'exp-md', cs:'exp-lg', palette:'exp-lg', print:'exp-lg', edl:'exp-sm', mail:'exp-lg' };
+
+function openExpList() { updateClosedSetExportUI(); $('expListModal').classList.add('open'); }
 function closeExpList() { $('expListModal').classList.remove('open'); }
 
 function openExportDetail(tab) {
@@ -4490,6 +5382,7 @@ function openExportDetail(tab) {
   if (tab === 'cs') generateCSPreview();
   if (tab === 'palette') generatePalettePreview();
   if (tab === 'print') generatePrintPreview();
+  if (tab === 'mail') initMailPane();
 }
 function backToExpList() {
   $('mainExportModal').classList.remove('open');
@@ -4529,7 +5422,7 @@ function getExportPath(type) {
 }
 
 // ─── Contact Sheet settings persistence ──────────────────────────────────────
-const CS_SETTING_IDS = ['csTitle','csTitleColor','csTitleSize','csTitleAlign','csTitleBgColor','csTitleBgOpacity','csFooterOn','csFooterText','csFooterColor','csFooterSize','csFooterAlign','csFooterBgColor','csFooterBgOpacity','csBg','csCols','csRows','csMargin','csA4Margin','csExportW','csSortScene','csColorPalette','csProdInfo','csInvertLogo','csWmEnabled','csWmText','csWmFont','csWmOpacity','csWmSize','csWmAngle','csWmSpacing','pdfAppendCS','csCaptionMeta','csCaptionMetaColor','csCaptionFile','csCaptionFileColor','csCaptionPos','csCaptionSize','csCaptionGap'];
+const CS_SETTING_IDS = ['csTitle','csTitleColor','csTitleSize','csTitleAlign','csTitleBgColor','csTitleBgOpacity','csFooterOn','csFooterText','csFooterColor','csFooterSize','csFooterAlign','csFooterBgColor','csFooterBgOpacity','csBg','csCols','csRows','csMargin','csA4Margin','csExportW','csSortScene','csColorPalette','csProdInfo','csInvertLogo','csWmEnabled','csWmText','csWmFont','csWmOpacity','csWmSize','csWmAngle','csWmSpacing','pdfAppendCS','pdfNoWm','csCaptionMeta','csCaptionMetaColor','csCaptionFile','csCaptionFileColor','csCaptionPos','csCaptionSize','csCaptionGap'];
 function loadCsSettings() { try { return JSON.parse(localStorage.getItem('stills-cs-settings') || '{}'); } catch { return {}; } }
 function saveCsSettings() {
   const d = {};
@@ -4589,9 +5482,11 @@ async function saveFileToServer(filename, dataUri, type, subOverride) {
     return true;
   } catch(e) { alert(`Could not save to ${dir}: ${e.message}`); return false; }
 }
-async function pdfSave(doc, filename, type) {
+async function pdfSave(doc, filename, type, folders = []) {   // folders: created inside the export path
   const uri = doc.output('datauristring');
-  if (!await saveFileToServer(filename, uri, type)) doc.save(wmName(filename));
+  if (mailCapture) { mailCapture.push({ filename: wmName(filename), data: uri }); return; }   // e-mail sending: keep in memory
+  const sub = folders.length ? [getExportSubfolder(), ...folders].filter(Boolean).join('/') : undefined;
+  if (!await saveFileToServer(filename, uri, type, sub)) doc.save(wmName(filename));
 }
 async function textSave(content, filename, mime, type) {
   const uri = `data:${mime};charset=utf-8,` + encodeURIComponent(content);
@@ -4735,7 +5630,7 @@ async function generateCSPreview() {
     const d = csGetExportDims();
     const prevW = 580, prevH = Math.round(prevW * d.H / d.W);
     if ($('csSortScene').checked && clipsMetadata?.clips?.length) {
-      const groups = csGetSceneGroups(curSel());
+      const groups = csGetSceneGroups(exportSel());
       csPreviewGroups = groups;
       csPreviewTotal  = groups.length;
       if (groups.length) {
@@ -4790,7 +5685,6 @@ function csCalcGrid(n, availW, availH, ars, margin) {
 
 function csSortByScene(sel) {
   if (!clipsMetadata?.clips?.length) return sel;
-  const markers = clipsMetadata.markers_metadata || {};
   const clipMeta = {};
   clipsMetadata.clips.forEach(c => {
     clipMeta[c.clip_name] = {
@@ -4799,22 +5693,21 @@ function csSortByScene(sel) {
     };
   });
   const fileMap = {};
-  Object.values(markers).forEach(m => {
-    if (m.exported_filename && clipMeta[m.clip_name])
-      fileMap[m.exported_filename] = clipMeta[m.clip_name];
+  sel.forEach(f => {
+    const m = findMarkerForImage(f);
+    if (m && clipMeta[m.clip_name]) fileMap[f] = clipMeta[m.clip_name];
   });
-  const cmp = (a, b) => { const na = isNaN(a) ? a : +a, nb = isNaN(b) ? b : +b; return na < nb ? -1 : na > nb ? 1 : 0; };
   return [...sel].sort((a, b) => {
     const ma = fileMap[a], mb = fileMap[b];
     if (!ma && !mb) return a.localeCompare(b);
     if (!ma) return 1; if (!mb) return -1;
-    return cmp(ma.scene, mb.scene) || cmp(ma.shot, mb.shot) || cmp(ma.take, mb.take) || ma.frame - mb.frame;
+    return _sceneCmp(ma.scene, mb.scene) || _natCmp(ma.scene, mb.scene) ||
+      _natCmp(ma.shot, mb.shot) || _natCmp(ma.take, mb.take) || ma.frame - mb.frame;
   });
 }
 
 function csGetSceneGroups(sel) {
   if (!clipsMetadata?.clips?.length) return [{ scene: '', images: [...sel] }];
-  const markers = clipsMetadata.markers_metadata || {};
   const clipMeta = {};
   clipsMetadata.clips.forEach(c => {
     clipMeta[c.clip_name] = {
@@ -4823,16 +5716,16 @@ function csGetSceneGroups(sel) {
     };
   });
   const fileMap = {};
-  Object.values(markers).forEach(m => {
-    if (m.exported_filename && clipMeta[m.clip_name])
-      fileMap[m.exported_filename] = clipMeta[m.clip_name];
+  sel.forEach(f => {
+    const m = findMarkerForImage(f);
+    if (m && clipMeta[m.clip_name]) fileMap[f] = clipMeta[m.clip_name];
   });
-  const cmp = (a, b) => { const na = isNaN(a) ? a : +a, nb = isNaN(b) ? b : +b; return na < nb ? -1 : na > nb ? 1 : 0; };
   const sorted = [...sel].sort((a, b) => {
     const ma = fileMap[a], mb = fileMap[b];
     if (!ma && !mb) return a.localeCompare(b);
     if (!ma) return 1; if (!mb) return -1;
-    return cmp(ma.scene, mb.scene) || cmp(ma.shot, mb.shot) || cmp(ma.take, mb.take) || ma.frame - mb.frame;
+    return _sceneCmp(ma.scene, mb.scene) || _natCmp(ma.scene, mb.scene) ||
+      _natCmp(ma.shot, mb.shot) || _natCmp(ma.take, mb.take) || ma.frame - mb.frame;
   });
   const groups = [], sceneIdx = new Map();
   sorted.forEach(f => {
@@ -4944,7 +5837,7 @@ async function csRender(canvas, W, preloadedImgs = null, pageIndex = 0, override
   const isSceneOverride = forcedImages !== null;
   let sel;
   if (!isSceneOverride) {
-    sel = curSel(); if (!sel.length) return null;
+    sel = exportSel(); if (!sel.length) return null;
     if ($('csSortScene').checked) sel = csSortByScene(sel);
   }
   const bgColor   = $('csBg').value;
@@ -5219,7 +6112,7 @@ function paletteGetExportDims() {
 }
 
 async function paletteRender(canvas, W, H) {
-  const sel = curSel();
+  const sel = exportSel();
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#101010'; ctx.fillRect(0, 0, W, H);
@@ -5258,7 +6151,7 @@ async function generatePalettePreview() {
 }
 
 async function exportPalette(fmt) {
-  const sel = curSel();
+  const sel = exportSel();
   if (!sel.length) return;
   const ids = { jpg:'paletteJpgBtn', png:'palettePngBtn', pdf:'palettePdfBtn' };
   const btn = $(ids[fmt]); const orig = btn.textContent;
@@ -5359,7 +6252,7 @@ async function printRender(canvas, W, preloadedImgs = null, pageIndex = 0, overr
   const isGroupOverride = forcedImages !== null;
   let sel;
   if (!isGroupOverride) {
-    const sel0 = curSel(); if (!sel0.length) return null;
+    const sel0 = exportSel(); if (!sel0.length) return null;
     sel = $('printSortScene').checked ? csSortByScene(sel0) : sel0;
   }
   const dims = printGetPageDims();
@@ -5566,7 +6459,7 @@ async function generatePrintPreview() {
     const dims = printGetPageDims();
     const { w: prevW, h: prevH } = printCalcPreviewDims(dims);
     if ($('printSortScene').checked && clipsMetadata?.clips?.length) {
-      const groups = csGetSceneGroups(curSel());
+      const groups = csGetSceneGroups(exportSel());
       const groupImgs = [];
       for (const g of groups) groupImgs.push(await Promise.all(g.images.map(f => loadImgEl(imgUrl(f)))));
 
@@ -5597,7 +6490,7 @@ async function generatePrintPreview() {
       const result = await printRender($('printCanvas'), prevW, null, 0, prevH);
       if (result) { printPreviewLoaded = result.loaded; printPreviewTotal = result.totalPages; }
     }
-    $('printStatus').textContent = curSel().length ? printPageLabel() : 'No images in the active selection.';
+    $('printStatus').textContent = exportSel().length ? printPageLabel() : 'No images in the active selection.';
   } finally {
     printRendering = false;
     updatePrintNavBtns();
@@ -5606,7 +6499,7 @@ async function generatePrintPreview() {
 }
 
 async function exportPrint(fmt) {
-  const sel = curSel();
+  const sel = exportSel();
   if (!sel.length) return;
   const ids = { jpg:'printJpgBtn', png:'printPngBtn', pdf:'printPdfBtn' };
   const btn = $(ids[fmt]); const orig = btn.textContent;
@@ -5727,6 +6620,7 @@ function ctxRoundRect(ctx, x, y, w, h, r) {
 }
 
 function csDrawWatermark(ctx, W, H) {
+  if (wmSuppress) return;   // e-mail sending to a recipient who must not get a watermark
   const text = wmBatch ? wmBatch.text : $('csWmText').value.trim();
   if (!text) return;
   const opacity   = parseFloat($('csWmOpacity').value) / 100;
@@ -5772,7 +6666,7 @@ async function exportCS(fmt) {
 
     if ($('csSortScene').checked && clipsMetadata?.clips?.length) {
       // ── Scene-grouped export ──────────────────────────────────────
-      const sel = curSel();
+      const sel = exportSel();
       const groups = csGetSceneGroups(sel);
 
       // Preload all images once
@@ -5882,7 +6776,7 @@ function openThumbContextMenu(e, imgPath) {
   e.preventDefault();
   _ctxMenuImg = imgPath;
   const menu = $('thumbContextMenu');
-  $('ctxMeta').disabled = !clipsMetadata?.markers_metadata;
+  $('ctxMeta').disabled = !clipsMetadata;
   menu.style.display = 'block';
   // Position: keep inside viewport
   const mw = menu.offsetWidth || 190, mh = menu.offsetHeight || 70;
@@ -5923,27 +6817,24 @@ function navigateClipDetailInGallery(dir) {
 }
 
 function openClipDetailFromImage(imgPath, silent = false) {
-  if (!clipsMetadata?.markers_metadata) {
+  if (!clipsMetadata) {
     if (!silent) alert('No clip metadata available.');
     return false;
   }
   const marker = findMarkerForImage(imgPath);
   if (!marker) { if (!silent) alert('No metadata found for this image.'); return false; }
   const clipName = marker.clip_name;
-  const allMarkers = Object.values(clipsMetadata.markers_metadata)
-    .filter(m => m.clip_name === clipName)
-    .sort((a, b) => (a.timeline_frame || 0) - (b.timeline_frame || 0));
-  const startIdx = allMarkers.indexOf(marker);
+  const stills = clipStills(clipName);
   _clipDetailPreviewSrc = imgUrl(imgPath);
   _clipDetailGalleryImg = imgPath;
   openClipDetail(clipName, marker.metadata || {}, marker.clip_properties || {},
-                 allMarkers, null, startIdx >= 0 ? startIdx : 0, -1);
+                 stills, null, stills.findIndex(e => e.still === imgPath), -1);
   return true;
 }
 
 // ─── Util ──────────────────────────────────────────────────────────────────
 function $(id) { return document.getElementById(id); }
-function imgUrl(p) { return '/api/image/' + p.split('/').map(encodeURIComponent).join('/'); }
+function imgUrl(p) { return '/api/image/' + p.split('/').map(encodeURIComponent).join('/') + '?dir=' + encodeURIComponent(openedPath); }
 
 // ─── Events ────────────────────────────────────────────────────────────────
 $('openBtn').onclick        = openBrowser;
@@ -5956,15 +6847,27 @@ $('divideSceneBtn').onclick = divideByScene;
 $('selectAllBtn').onclick = () => {
   pushHistory();
   const allSelected = allImages.length > 0 && allImages.every(n => isInSel(n));
-  selections[activeSel] = allSelected ? [] : [...allImages];
+  if (galleryColors.size) {   // filtered: only touch the visible stills
+    const visible = new Set(allImages), rest = curSel().filter(n => !visible.has(n));
+    selections[activeSel] = allSelected ? rest : [...curSel(), ...allImages.filter(n => !isInSel(n))];
+  } else {
+    selections[activeSel] = allSelected ? [] : [...allImages];
+  }
   queueSave(); renderGallery(); renderSelection();
 };
 $('invertGalSelBtn').onclick = () => {
   pushHistory();
-  selections[activeSel] = allImages.filter(n => !isInSel(n));
+  const visible = new Set(allImages);
+  const hidden  = galleryColors.size ? curSel().filter(n => !visible.has(n)) : [];   // filtered: leave those alone
+  selections[activeSel] = [...hidden, ...allImages.filter(n => !isInSel(n))];
   queueSave(); renderGallery(); renderSelection();
 };
-$('exportBtn').onclick      = () => runWithWmBatch(exportPDF);
+$('exportBtn').onclick      = async () => {
+  if (!$('pdfNoWm').checked) return runWithWmBatch(exportPDF);
+  // "No watermark": single export, no batch dialog, watermark off (incl. appended Contact Sheet)
+  const prev = wmSuppress; wmSuppress = true;
+  try { await exportPDF(); } finally { wmSuppress = prev; }
+};
 $('indivBtn').onclick       = () => runWithWmBatch(exportIndivStills, () => $('indivWatermark').checked);
 $('edlBtn').onclick  = exportEDL;
 $('mainExportBtn').onclick = openExpList;
@@ -5976,6 +6879,7 @@ $('expListCS').onclick      = () => openExportDetail('cs');
 $('expListPalette').onclick = () => openExportDetail('palette');
 $('expListPrint').onclick   = () => openExportDetail('print');
 $('expListEdl').onclick     = () => openExportDetail('edl');
+$('expListMail').onclick    = () => openExportDetail('mail');
 $('expBackBtn').onclick     = backToExpList;
 $('mainExportClose').onclick = closeMainExport;
 $('mainExportModal').onclick = e => { if (e.target === $('mainExportModal')) closeMainExport(); };
@@ -5983,6 +6887,8 @@ $('setTabWm').onclick    = () => { switchSettingsTab('wm');    renderWmPreview()
 $('setTabProd').onclick  = () => switchSettingsTab('prod');
 $('setTabPaths').onclick = () => switchSettingsTab('paths');
 $('setTabLive').onclick  = () => switchSettingsTab('live');
+$('setTabEmail').onclick = () => openMail();
+$('setTabRecipients').onclick = () => openRecipients();
 $('prodDone').onclick    = closeWm;
 $('pathsDone').onclick   = closeWm;
 $('liveDone').onclick    = () => { liveSave(); renderGallery(); closeWm(); };
@@ -6280,6 +7186,7 @@ $('csCaptionPos').addEventListener('change', csChanged);
 $('csCaptionSize').addEventListener('input', csChanged);
 $('csCaptionGap').addEventListener('input', csChanged);
 $('pdfAppendCS').addEventListener('change', saveCsSettings);
+$('pdfNoWm').addEventListener('change', saveCsSettings);
 
 // Live preview — Print modal settings (also auto-save)
 $('printJpgBtn').onclick = () => exportPrint('jpg');
@@ -6299,7 +7206,24 @@ $('printCropMode').addEventListener('change', updatePrintFieldsVis);
 initPrintSettings();
 
 // Report search
-$('reportSearchInput').addEventListener('input', e => filterReport(e.target.value));
+$('reportSearchInput').addEventListener('input', filterReport);
+$('reportSort').onchange     = e => { reportSort.key = e.target.value; reportChanged(); };
+$('reportSortDir').onclick   = () => { reportSort.desc = !reportSort.desc; reportChanged(); };
+$('reportSort2').onchange    = e => { reportSort.then = e.target.value; reportChanged(); };
+$('reportSortDir2').onclick  = () => { reportSort.thenDesc = !reportSort.thenDesc; reportChanged(); };
+$('reportGoodOnly').onclick  = () => { reportFilter.good = !reportFilter.good; reportChanged(); };
+$('reportCam').onchange      = e => { reportFilter.cam   = e.target.value; reportChanged(); };
+$('reportScene').onchange    = e => { reportFilter.scene = e.target.value; reportChanged(); };
+$('reportSlating').onclick   = () => {
+  reportSort.slating = !reportSort.slating;
+  if (reportSort.slating && reportFilter.scene) {   // 19A → 19: keep the filter on the same sequence
+    const num = _slateNum(reportFilter.scene);
+    if (num !== null) reportFilter.scene = String(num);
+  }
+  reportChanged();
+};
+$('reportDay').onchange      = e => { reportFilter.day   = e.target.value; reportChanged(); };
+$('reportReset').onclick     = clearReportFilters;
 
 // Clip detail panel
 $('clipDetailClose').onclick = closeClipDetail;
@@ -6445,9 +7369,54 @@ function saveExportOpts() {
 function openExportModal() {
   const opts = loadExportOpts();
   EXPORT_OPT_IDS.forEach(id => { $(id).checked = opts[id] ?? false; });
+  openReportName = null;
+  renderReportNames();
+  updateReportScope();
   $('exportModal').classList.add('open');
 }
-function closeExportModal() { $('exportModal').classList.remove('open'); }
+// Custom name per PDF: the button is colored while its name is used, one input open at a time
+let openReportName = null;
+function renderReportNames() {
+  const names = loadReportNames();
+  document.querySelectorAll('#exportModal .report-name').forEach(box => {
+    const type = box.dataset.report, open = openReportName === type;
+    const btn = document.querySelector(`#exportModal button[data-report="${type}"]`), input = box.querySelector('input');
+    box.classList.toggle('open', open);
+    btn.classList.toggle('active', names[type].on);
+    btn.setAttribute('aria-pressed', names[type].on);
+    btn.setAttribute('aria-expanded', open);
+    input.placeholder = clipsMetadata?.timeline || 'Report';
+    if (document.activeElement !== input) input.value = names[type].text;
+    updateReportNameHint(box);
+  });
+}
+// A browser download cannot go into a subfolder: say so when no export path is set
+function updateReportNameHint(box) {
+  const lost = box.querySelector('input').value.includes('/') && !getExportPath(`${box.dataset.report}Report`);
+  const hint = box.querySelector('.report-name-hint');
+  hint.textContent = lost ? 'Subfolders need an export path: Settings → Paths' : 'A “/” creates a subfolder';
+  hint.classList.toggle('warn', lost);
+}
+// Off → on and open · on but folded → open · open → off and folded (the text is kept)
+function toggleReportName(type) {
+  // Left empty: the timeline name is used, so its button goes back to off
+  if (openReportName && openReportName !== type && !loadReportNames()[openReportName].text) saveReportName(openReportName, { on: false });
+  const closing = openReportName === type;
+  saveReportName(type, { on: !closing });
+  openReportName = closing ? null : type;
+  renderReportNames();
+  if (!closing) document.querySelector(`#exportModal .report-name[data-report="${type}"] input`).focus();
+}
+function updateReportScope() {
+  const labels = reportFilterLabels();
+  $('reportScope').textContent = `PDF filtered: ${labels.join(' · ')}`;
+  $('reportScopeRow').classList.toggle('active', labels.length > 0);
+}
+function closeExportModal() {
+  if (openReportName && !loadReportNames()[openReportName].text) saveReportName(openReportName, { on: false });
+  openReportName = null;
+  $('exportModal').classList.remove('open');
+}
 
 function downloadText(content, filename, mime) {
   const a = Object.assign(document.createElement('a'), {
@@ -6495,42 +7464,24 @@ async function exportCSV() {
 }
 
 async function exportEDL() {
-  const sel = curSel();
+  const sel = exportSel();
   if (!sel.length) { alert('Aucune image dans la sélection active.'); return; }
   const pad = n => String(n).padStart(2, '0');
   const now = new Date();
   const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   const title = clipsMetadata?.timeline || folderName || activeSel;
 
-  // Build lookup: "clipName__sourceTc" → marker  (exported_filename is null in current exports)
-  const markerLookup = {};
-  if (clipsMetadata) {
-    Object.values(clipsMetadata.markers_metadata || {}).forEach(m => {
-      if (m.clip_name && m.source_tc) markerLookup[`${m.clip_name}__${m.source_tc}`] = m;
-    });
-  }
-
   function tcAddFrame(tc) {
     const p = tc.split(':').map(Number);
     p[3]++; return p.map(n => pad(n)).join(':');
   }
-  // Extract clip_name and source_tc from filename pattern:
-  // {prefix}_{ClipName.mxf}_{HH}_{MM}_{SS}_{FF}.ext
-  function parseStillName(filename) {
-    const base = filename.replace(/\.[^.]+$/, '');
-    const m = base.match(/([A-Z]\d+C\d+_\w+\.(?:mxf|mov))_(\d{2})_(\d{2})_(\d{2})_(\d{2})$/i);
-    if (!m) return null;
-    return { clipName: m[1], sourceTc: `${m[2]}:${m[3]}:${m[4]}:${m[5]}` };
-  }
-
   let edl = `TITLE: ${title}\nFCM: NON-DROP FRAME\n* MARKERS EDL EXPORT ${dateStr}\n\n`;
   sel.forEach((filename, i) => {
     const num = String(i + 1).padStart(3, '0');
-    const parsed = parseStillName(filename);
-    const marker = parsed ? markerLookup[`${parsed.clipName}__${parsed.sourceTc}`] : undefined;
+    const marker = findMarkerForImage(filename);
     const tcIn   = marker?.timeline_tc || '00:00:00:00';
     const tcOut  = tcAddFrame(tcIn);
-    const clipName   = parsed?.clipName || filename;
+    const clipName   = marker?.clip_name || filename;
     const markerName = filename.replace(/\.[^.]+$/, ''); // filename without extension
     edl += `${num}  AX       V     C        00:00:00:00 00:00:00:01 ${tcIn} ${tcOut}\n`;
     edl += `${clipName}\n`;
@@ -6571,18 +7522,33 @@ function addThumb(doc,th,x,y,maxW,maxH){
   try{doc.addImage(th.data,'JPEG',x+(maxW-dw)/2,y+(maxH-dh)/2,dw,dh,'','FAST');}catch(e){}
 }
 
+// Title (shrunk to stay clear of the logo) + the active filters, so that partial totals are never mistaken for the full day.
+function pdfReportHeader(doc, title, x, y, maxW, size) {
+  doc.setFont('helvetica','bold');doc.setTextColor(20,20,20);doc.setFontSize(size);
+  while(size>9&&doc.getTextWidth(title)>maxW)doc.setFontSize(--size);
+  doc.text(doc.splitTextToSize(title,maxW)[0],x,y);
+  const labels=reportFilterLabels();
+  if(labels.length){
+    doc.setFont('helvetica','italic');doc.setFontSize(7);doc.setTextColor(150,100,20);
+    doc.text(doc.splitTextToSize('Filtered: '+labels.join('  |  '),maxW)[0],x,y+3.6);
+  }
+  return labels.length?2.5:0;   // extra height used
+}
+const reportFileSuffix=()=>reportFilterLabels().length?'_filtered':'';   // never overwrite the full report
+
 async function exportShootReport() {
   if (!clipsMetadata?.clips?.length) { alert('No clips data available.'); return; }
   const { jsPDF } = window.jspdf;
-  const clips = clipsMetadata.clips;
+  const clips = getReportClips();
   const timeline = clipsMetadata.timeline || 'Report';
+  const title = reportTitleFor(clips, 'shoot');
   const prod = loadProdData();
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
   const W=210, H=297, ML=15, MR=15, MT=15, MB=12, CW=180;
   let y = MT;
 
-  const gm=(c,k)=>{const v=c.metadata?.[k]??c.clip_properties?.[k]??'';return v===null?'':String(v).trim();};
+  const gm=clipVal;
   const tcToSec=pdfTcToSec, fmtDur=pdfFmtDur;
   const T=(s,x,yy,o)=>doc.text(String(s??''),x,yy,o);
   function hline(x1,x2,yy,lw=0.2,g=180){doc.setDrawColor(g,g,g);doc.setLineWidth(lw);doc.line(x1,yy,x2,yy);}
@@ -6597,14 +7563,14 @@ async function exportShootReport() {
     const cam=camRaw||(cardFromName?pdfParseCamLetter(clip.clip_name):null)||'?';
     const reel=gm(clip,'Roll Card #')||gm(clip,'Reel Name')||gm(clip,'Magazine')||cardFromName||'?';
     const scene=gm(clip,'Scene')||'?';
-    const shot=gm(clip,'Shot'), take=gm(clip,'Take'), good=gm(clip,'Good Take');
+    const shot=gm(clip,'Shot'), take=gm(clip,'Take'), good=isGoodTake(clip);
     const fps=parseFloat(gm(clip,'Camera FPS'))||24;
     const dur=tcToSec(gm(clip,'Duration'),fps);
     const frames=Math.round(dur*fps);
     const sz=clip.file_size_bytes||0;
     const stc=gm(clip,'Start TC'), etc=gm(clip,'End TC');
     totalDur+=dur;totalFrames+=frames;totalSize+=sz;
-    if(good==='1'){selClips++;selFrames+=frames;selDur+=dur;}
+    if(good){selClips++;selFrames+=frames;selDur+=dur;}
     if(!camMap[cam])camMap[cam]={clips:0,dur:0,frames:0,size:0};
     camMap[cam].clips++;camMap[cam].dur+=dur;camMap[cam].frames+=frames;camMap[cam].size+=sz;
     const codec=gm(clip,'Video Codec');
@@ -6615,7 +7581,7 @@ async function exportShootReport() {
     if(!sceneMap[scene].shots[shot].takes.includes(take))sceneMap[scene].shots[shot].takes.push(take);
     sceneMap[scene].shots[shot].dur+=dur;
     sceneMap[scene].shots[shot].cams.add(cam);
-    if(good==='1')sceneMap[scene].shots[shot].goodTakes++;
+    if(good)sceneMap[scene].shots[shot].goodTakes++;
   });
   const hasSz=totalSize>0;
 
@@ -6651,7 +7617,7 @@ async function exportShootReport() {
   // ══════════════════════════════════════════════════════════════════
   // 1. HEADER
   // ══════════════════════════════════════════════════════════════════
-  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(20,20,20);T(timeline,ML,y+7);
+  y+=pdfReportHeader(doc,title,ML,y+7,prod.logo?CW-36:CW,18);
   if(prod.logo){try{doc.addImage(prod.logo,'PNG',W-MR-32,y,32,16,'','FAST');}catch(e){}}
   y+=11;
   if(prod.production){doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(130,130,130);T(prod.production.toUpperCase(),ML,y);y+=5;}
@@ -6661,7 +7627,7 @@ async function exportShootReport() {
   // ══════════════════════════════════════════════════════════════════
   // 2. PRODUCTION INFO
   // ══════════════════════════════════════════════════════════════════
-  const pL=[['Shooting Day',timeline],['Director',prod.director],['Cinematographer',prod.dop],
+  const pL=[['Shooting Day',reportShootDay(clips)],['Director',prod.director],['Cinematographer',prod.dop],
     ['1st AC',prod.ac1],['2nd AC',prod.ac2],['DIT',prod.dit],['Data Manager',prod.dataManager]].filter(([,v])=>v);
   const pR=[['Production',prod.production],['Project',prod.project]].filter(([,v])=>v);
   const maxPR=Math.max(pL.length,pR.length,1);
@@ -6724,26 +7690,18 @@ async function exportShootReport() {
     doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(190,190,190);
     hline(ML,W-MR,H-MB+2,0.2,210);T('Be4Post - Shoot Report',ML,H-MB+5);T(`Generated ${today}`,ML+CW/2,H-MB+5,{align:'center'});T(`${i} / ${np}`,W-MR,H-MB+5,{align:'right'});
   }
-  await pdfSave(doc, `${timeline}_shoot_report.pdf`, 'shootReport');
+  await reportSave(doc, clips, 'shoot');
 }
 
 async function exportQCReport() {
   if (!clipsMetadata?.clips?.length) { alert('No clips data available.'); return; }
   const { jsPDF } = window.jspdf;
-  const clips = clipsMetadata.clips.slice().sort((a,b)=>(a.start_frame||0)-(b.start_frame||0));
-  const allMarkers = clipsMetadata.markers_metadata || {};
+  const clips = getReportClips();
   const timeline = clipsMetadata.timeline || 'QC Report';
+  const title = reportTitleFor(clips, 'qc');
   const prod = loadProdData();
 
-  const gm=(c,k)=>{const v=c.metadata?.[k]??c.clip_properties?.[k]??'';return v===null?'':String(v).trim();};
-
-  // Marker map for thumbnails only
-  const markersByClip={};
-  Object.values(allMarkers).forEach(m=>{
-    if(!markersByClip[m.clip_name])markersByClip[m.clip_name]=[];
-    markersByClip[m.clip_name].push(m);
-  });
-  Object.values(markersByClip).forEach(arr=>arr.sort((a,b)=>(a.timeline_frame||0)-(b.timeline_frame||0)));
+  const gm=clipVal;
 
   // Stats
   let totalDur=0,totalSize=0,circled=0,qcCount=0;
@@ -6752,7 +7710,7 @@ async function exportQCReport() {
     const fps=parseFloat(gm(clip,'Camera FPS'))||24;
     totalDur+=pdfTcToSec(gm(clip,'Duration'),fps);
     totalSize+=clip.file_size_bytes||0;
-    if(gm(clip,'Good Take')==='1')circled++;
+    if(isGoodTake(clip))circled++;
     if(gm(clip,'Reviewers Notes'))qcCount++;
     camSet.add(gm(clip,'Camera #')||pdfParseCamLetter(clip.clip_name)||'?');
     reelSet.add(gm(clip,'Roll Card #')||gm(clip,'Reel Name')||gm(clip,'Magazine')||pdfParseCard(clip.clip_name)||'?');
@@ -6762,11 +7720,8 @@ async function exportQCReport() {
   // Fetch thumbnails
   const thumbCache={};
   for(const clip of clips){
-    const ms=markersByClip[clip.clip_name]||[];
-    const idx=Math.min(getThumbPref(clip.clip_name),ms.length-1);
-    const m=ms[Math.max(0,idx)];
-    if(m?.exported_filename)
-      thumbCache[clip.clip_name]=await imgToBase64(imgUrl(m.exported_filename));
+    const still=clipThumb(clip.clip_name);
+    if(still)thumbCache[clip.clip_name]=await imgToBase64(imgUrl(still));
   }
 
   const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
@@ -6779,14 +7734,14 @@ async function exportQCReport() {
   const today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'});
 
   // ── Header ───────────────────────────────────────────────────────────────
-  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(20,20,20);T(timeline,ML,y+7);
+  y+=pdfReportHeader(doc,title,ML,y+7,prod.logo?CW-36:CW,18);
   if(prod.logo){try{doc.addImage(prod.logo,'PNG',W-MR-32,y,32,16,'','FAST');}catch(e){}}
   y+=12;
   if(prod.production){doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(130,130,130);T(prod.production.toUpperCase(),ML,y);y+=5;}
   y+=10;
 
   // ── Production info (same layout as shoot report) ────────────────────────
-  const pL=[['Shooting Day',timeline],['Director',prod.director],['Cinematographer',prod.dop],
+  const pL=[['Shooting Day',reportShootDay(clips)],['Director',prod.director],['Cinematographer',prod.dop],
     ['1st AC',prod.ac1],['2nd AC',prod.ac2],['DIT',prod.dit],['Data Manager',prod.dataManager]].filter(([,v])=>v);
   const pR=[['Production',prod.production],['Project',prod.project]].filter(([,v])=>v);
   const maxPR=Math.max(pL.length,pR.length,1);
@@ -6828,7 +7783,7 @@ async function exportQCReport() {
     const fps=parseFloat(gm(clip,'Camera FPS'))||24;
     const clipName=(clip.clip_name||'').replace(/\.[^.]+$/,'');
     const scene=gm(clip,'Scene'),shot=gm(clip,'Shot'),take=gm(clip,'Take');
-    const good=gm(clip,'Good Take')==='1';
+    const good=isGoodTake(clip);
     const slate=`${scene}/${shot} - ${take}`.replace(/^\/\s*-\s*/,'');
     const inTC=gm(clip,'Start TC'),outTC=gm(clip,'End TC');
     const dur=pdfFmtDur(pdfTcToSec(gm(clip,'Duration'),fps));
@@ -6889,35 +7844,24 @@ async function exportQCReport() {
     T(`Generated ${today}`,ML+CW/2,H-MB+5,{align:'center'});
     T(`${i} / ${np}`,W-MR,H-MB+5,{align:'right'});
   }
-  await pdfSave(doc, `${timeline}_qc_report.pdf`, 'qcReport');
+  await reportSave(doc, clips, 'qc');
 }
 
 async function exportClipsReport() {
   if (!clipsMetadata?.clips?.length) { alert('No clips data available.'); return; }
   const { jsPDF } = window.jspdf;
-  const clips = clipsMetadata.clips.slice().sort((a,b)=>(a.start_frame||0)-(b.start_frame||0));
+  const clips = getReportClips();
   const timeline = clipsMetadata.timeline || 'Clips Report';
+  const title = reportTitleFor(clips, 'clips');
   const prod = loadProdData();
-  const allMarkers = clipsMetadata.markers_metadata || {};
 
-  const gm=(c,k)=>{const v=c.metadata?.[k]??c.clip_properties?.[k]??'';return v===null?'':String(v).trim();};
-
-  // Marker map for thumbnails
-  const markersByClip={};
-  Object.values(allMarkers).forEach(m=>{
-    if(!markersByClip[m.clip_name])markersByClip[m.clip_name]=[];
-    markersByClip[m.clip_name].push(m);
-  });
-  Object.values(markersByClip).forEach(arr=>arr.sort((a,b)=>(a.timeline_frame||0)-(b.timeline_frame||0)));
+  const gm=clipVal;
 
   // Fetch thumbnails
   const thumbCache={};
   for(const clip of clips){
-    const ms=markersByClip[clip.clip_name]||[];
-    const idx=Math.min(getThumbPref(clip.clip_name),ms.length-1);
-    const m=ms[Math.max(0,idx)];
-    if(m?.exported_filename)
-      thumbCache[clip.clip_name]=await imgToBase64(imgUrl(m.exported_filename));
+    const still=clipThumb(clip.clip_name);
+    if(still)thumbCache[clip.clip_name]=await imgToBase64(imgUrl(still));
   }
 
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
@@ -6930,7 +7874,7 @@ async function exportClipsReport() {
   const today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'});
 
   // ── Header ────────────────────────────────────────────────────────────────
-  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(20,20,20);T(timeline,ML,y+6);
+  y+=pdfReportHeader(doc,title,ML,y+6,prod.logo?CW-32:CW,16);
   if(prod.logo){try{doc.addImage(prod.logo,'PNG',W-MR-28,y,28,14,'','FAST');}catch(e){}}
   y+=10;
   if(prod.production){doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(130,130,130);T(prod.production.toUpperCase(),ML,y);y+=4;}
@@ -6973,7 +7917,7 @@ async function exportClipsReport() {
     const fpsStr=fps?(fps+(sfps&&sfps!==fps?` (/${sfps})`:'')+' fps'):'';
     const durStr=g('Duration')+(g('Frames')?` (${g('Frames')})`:'');
     const codecStr=g('Video Codec')+(g('Format')?` (${g('Format')})`:'');
-    const good=g('Good Take')==='1';
+    const good=isGoodTake(clip);
     // Slate: Scene/Shot-Take[*]
     const sc=g('Scene'),sh=g('Shot'),tk=g('Take');
     const slate=(sc||sh||tk)?[sc,sh?'/'+sh:'',tk?'-'+tk:''].join('')+(good?'*':''):'';
@@ -7065,10 +8009,14 @@ async function exportClipsReport() {
     T(`Generated ${today}`,ML+CW/2+ML/2,H-MB+5,{align:'center'});
     T(`${i} / ${np}`,W-MR,H-MB+5,{align:'right'});
   }
-  await pdfSave(doc, `${timeline}_clips_report.pdf`, 'clipsReport');
+  await reportSave(doc, clips, 'clips');
 }
 
 function runExports() {
+  const wantsReport = ['expOptClipsReport','expOptQCReport','expOptShootReport'].some(id => $(id).checked);
+  if (wantsReport && clipsMetadata?.clips?.length && !getReportClips().length) {
+    alert('No clips match the current filters.'); return;
+  }
   if ($('expOptALE').checked) { if (confirm('ALE export has not been tested — do your own test before relying on it.\n\nProceed?')) exportALE(); }
   if ($('expOptCSV').checked) exportCSV();
   if ($('expOptClipsReport').checked) exportClipsReport();
@@ -7080,11 +8028,36 @@ function runExports() {
 $('exportModalClose').onclick  = closeExportModal;
 $('exportModalCancel').onclick = closeExportModal;
 $('exportModalRun').onclick    = runExports;
+document.querySelectorAll('#exportModal button[data-report]').forEach(b => {
+  b.onclick   = () => toggleReportName(b.dataset.report);
+  b.onkeydown = e => { if (e.key === 'Enter') e.stopPropagation(); };   // Enter in the modal runs the export
+});
+// Token buttons: insert at the cursor (or over the selected text), with a space between it and a word or another token
+document.querySelectorAll('#exportModal .token-btn').forEach(b => {
+  b.onmousedown = e => e.preventDefault();   // the input keeps its focus and cursor
+  b.onkeydown   = e => { if (e.key === 'Enter') e.stopPropagation(); };
+  b.onclick     = () => {
+    const input = b.closest('.report-name').querySelector('input');
+    input.focus();
+    const before = /[\p{L}\p{N}\]]$/u.test(input.value.slice(0, input.selectionStart)) ? ' ' : '';
+    const after  = /^[\p{L}\p{N}\[]/u.test(input.value.slice(input.selectionEnd)) ? ' ' : '';
+    document.execCommand('insertText', false, `${before}[${b.textContent}]${after}`);   // keeps Cmd+Z, fires oninput
+  };
+});
+document.querySelectorAll('#exportModal .report-name input').forEach(i => {
+  i.oninput = () => {
+    saveReportName(i.parentElement.dataset.report, { text: i.value.trim() });
+    updateReportNameHint(i.parentElement);
+  };
+});
+$('reportScopeClear').onclick  = () => { clearReportFilters(); updateReportScope(); };
 $('exportModal').onclick = e => { if (e.target === $('exportModal')) closeExportModal(); };
 EXPORT_OPT_IDS.forEach(id => $(id).addEventListener('change', saveExportOpts));
 
 // Cmd/Ctrl+A = mark all (amber), Cmd/Ctrl+Shift+A = clear the marks — grid and fullscreen.
 // Marks only (gridMulti, or lbMultiSel for fullscreen on a selection); the definitive selection is untouched.
+const isTextField = t => !!t && (t.isContentEditable || t.tagName === 'TEXTAREA' ||
+  (t.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'color', 'button', 'file'].includes(t.type)));
 function selectAllShortcut(e) {
   if (!(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 'a') return false;
   const t = e.target;
@@ -7111,6 +8084,7 @@ document.addEventListener('keydown', async e => {
   }
   // Global shortcuts
   if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+    if (isTextField(e.target)) return;   // the field's own undo, not the selection's
     e.preventDefault();
     if (e.shiftKey) redo(); else undo();
     return;
@@ -7183,8 +8157,8 @@ document.addEventListener('keyup', e => { if (e.key === ' ' && $('lightbox').cla
 
 // ─── Auto-restore folder from URL on load ─────────────────────────────────
 (async () => {
-  const urlPath = new URLSearchParams(location.search).get('path');
-  if (urlPath) await loadFolder(urlPath);
+  const urlParams = new URLSearchParams(location.search), urlPath = urlParams.get('path');
+  if (urlPath) await loadFolder(urlPath, urlParams.get('subfolders') === '1');
   else if (location.pathname === '/report' || location.pathname === '/stills') {
     const base = location.pathname; history.replaceState(null, '', base);
   }
